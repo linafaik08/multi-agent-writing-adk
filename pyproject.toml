@@ -1,0 +1,28 @@
+[project]
+name = "multi-agent-writing-adk"
+version = "0.1.0"
+description = "A three-agent writing pipeline (theme -> writer <-> critic loop) built on Google's Agent Development Kit (ADK), with a metrics-collecting runner. Companion repo for the article's section 3."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "google-adk>=1.0.0",
+    "litellm>=1.0.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.scripts]
+writing-pipeline = "run:cli"
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.0.0",
+    "ipykernel>=6.0.0",
+]
+
+[tool.setuptools]
+packages = ["writing_pipeline"]
+py-modules = ["run"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
