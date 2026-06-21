@@ -1,8 +1,16 @@
-# Multi-agent writing pipeline (Google ADK)
+# Multi-Agent Systems with Google ADK: Building a Self-Improving Writing Pipeline
+**A Practical Series on Designing Agents, Tools, and Orchestration with the Agent Development Kit**
 
-A small, runnable three-agent writing pipeline built on Google's
-[Agent Development Kit (ADK)](https://google.github.io/adk-docs/). Three agents collaborate to
-write a short popular-science article and improve it through critique:
+- Author: [Lina Faik](https://www.linkedin.com/in/lina-faik/)
+- Creation date: June 2026
+- Last update: June 2026
+
+## Objective
+
+This repo is the runnable companion to the article. It builds a small but complete **three-agent
+writing pipeline** on Google's [Agent Development Kit (ADK)](https://google.github.io/adk-docs/):
+three agents collaborate to write a short popular-science article and improve it through rounds of
+critique.
 
 ```
 theme_agent ──▶ ┌─ refinement_loop (LoopAgent) ──────────────┐
@@ -20,9 +28,10 @@ theme_agent ──▶ ┌─ refinement_loop (LoopAgent) ───────�
 - **critic agent** — reviews the draft. It either returns concrete fixes or, if the draft is good
   enough, calls `exit_loop` to end the loop.
 
-This is the companion repo for section 3 of the article. The agents map directly onto ADK
-primitives; on top of that, this repo adds a **runner that measures a real run** — iterations to
-convergence, total tokens, cost, and first-vs-final draft length.
+The goal is to make ADK's core ideas concrete by building with them: agents and tools, shared
+state, the Runner's event model, and deterministic orchestration. On top of the pipeline itself,
+this repo adds a **runner that measures a real run** — iterations to convergence, total tokens,
+cost, and first-vs-final draft length.
 
 ## Prerequisites
 
