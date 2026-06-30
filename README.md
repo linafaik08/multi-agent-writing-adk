@@ -9,8 +9,7 @@
 
 This repo is the runnable companion to the article. It builds a small but complete **three-agent
 writing pipeline** on Google's [Agent Development Kit (ADK)](https://google.github.io/adk-docs/):
-three agents collaborate to write a short popular-science article and improve it through rounds of
-critique.
+three agents collaborate to write a short popular-science article and improve it through rounds of critique.
 
 ```
 theme_agent ──▶ ┌─ refinement_loop (LoopAgent) ──────────────┐
@@ -65,8 +64,7 @@ full loop, and renders the metrics.
 uv run jupyter lab walkthrough.ipynb
 ```
 
-Then *Run All*. You'll see the topic, a first draft, a critique, the revised drafts, and finally a
-report with the four numbers.
+Then *Run All*. You'll see the topic, a first draft, a critique, the revised drafts, and finally a report with the four numbers.
 
 ### Headless CLI
 
