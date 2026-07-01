@@ -23,6 +23,23 @@ else:
     MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     MODEL = MODEL_NAME
 
-# Hard cap on the writer <-> critic loop. The loop also exits early when the
-# critic calls exit_loop, so this is the worst case, not the typical case.
+# Hard cap on the writer <-> critic loop. RefinementAgent also stops early when
+# the critic approves, so this is the worst case, not the typical case.
 MAX_ITERATIONS = int(os.getenv("LOOP_MAX_ITERATIONS", "3"))
+
+# --- Style guardrails -------------------------------------------------------
+# Thresholds for the deterministic style detector that runs as the writer's
+# after_model_callback. The callback only measures; the critic folds the
+# violations into its feedback and the writer rephrases on the next pass.
+SENTENCE_WORD_CEILING = int(os.getenv("SENTENCE_WORD_CEILING", "25"))
+DRAFT_WORD_MIN = int(os.getenv("DRAFT_WORD_MIN", "180"))
+DRAFT_WORD_MAX = int(os.getenv("DRAFT_WORD_MAX", "220"))
+
+# --- Research search --------------------------------------------------------
+# The research agent grounds factual claims with a real web search. Search is a
+# plain Python function, so it stays model-agnostic (it never touches the LLM
+# provider). Default is keyless DuckDuckGo; set SEARCH_PROVIDER=tavily plus
+# TAVILY_API_KEY to route through Tavily instead.
+SEARCH_PROVIDER = os.getenv("SEARCH_PROVIDER", "duckduckgo").lower()
+SEARCH_MAX_RESULTS = int(os.getenv("SEARCH_MAX_RESULTS", "4"))
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")

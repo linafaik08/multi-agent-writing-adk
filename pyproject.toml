@@ -8,6 +8,7 @@ dependencies = [
     "google-adk>=1.0.0",
     "litellm>=1.0.0",
     "python-dotenv>=1.0.0",
+    "ddgs>=6.0.0",
 ]
 
 [project.scripts]

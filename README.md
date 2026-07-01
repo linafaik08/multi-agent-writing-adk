@@ -7,31 +7,54 @@
 
 ## Objective
 
-This repo is the runnable companion to the article. It builds a small but complete **three-agent
-writing pipeline** on Google's [Agent Development Kit (ADK)](https://google.github.io/adk-docs/):
-three agents collaborate to write a short popular-science article and improve it through rounds of
-critique.
+This repo is the runnable companion to the article. It builds a **self-improving writing
+pipeline** on Google's [Agent Development Kit (ADK)](https://google.github.io/adk-docs/): agents
+collaborate to write a short popular-science article and improve it through rounds of critique.
+
+The core is still the `writer ↔ critic` loop. Around it, six features each demonstrate a distinct
+advanced ADK concept — dynamic delegation, agent-as-tool, custom orchestration, callbacks,
+plugins, and human-in-the-loop:
 
 ```
-theme_agent ──▶ ┌─ refinement_loop (LoopAgent) ──────────────┐
-  (picks a      │   writer_agent ──▶ critic_agent            │
-   topic)       │       ▲                  │                 │
-               │       └──── critique ─────┘                 │
-               │   exits when the critic calls exit_loop,    │
-               │   or after max_iterations rounds            │
-               └─────────────────────────────────────────────┘
+App(root_agent = coordinator, plugins = [MetricsPlugin])         # plugin metrics
+│
+coordinator ── routes the request                               # dynamic delegation
+├── (broad theme)       → theme_agent → propose 3 Qs, human picks # human-in-the-loop
+├── (specific question) → RefinementAgent (new piece)
+└── (adjustment)        → RefinementAgent (seed = instruction)    # revise existing draft
+        │
+        RefinementAgent (custom BaseAgent)                       # custom orchestration
+          writer_agent ──▶ research_agent (AgentTool, gated)     # agent-as-tool
+              ▲  [after_model: style detector writes state]       # callback
+              └──────── critic_agent (verdict + category) ◀──────┘
+          branch:  factual → research, then rewrite
+                   stylistic → rewrite
+          stop:    critic approves OR MAX_ITERATIONS
 ```
 
-- **theme agent** — picks one specific topic.
-- **writer agent** — drafts the article from the topic; on later passes, rewrites against the
-  critic's feedback.
-- **critic agent** — reviews the draft. It either returns concrete fixes or, if the draft is good
-  enough, calls `exit_loop` to end the loop.
+- **coordinator** — the front door. Owns no writing logic; routes the request to the right
+  starting point via `transfer_to_agent`.
+- **theme agent** — turns a broad theme into one specific question by proposing three candidates
+  and pausing for a human to pick or edit one (a tool-confirmation dialog).
+- **writer agent** — drafts the article; on later passes rewrites against the critic's feedback,
+  and grounds factual claims by calling the **research agent** as a tool — but only when the
+  orchestrator asks it to.
+- **critic agent** — reviews the draft and emits a structured verdict: `approve`, or `revise`
+  with a dominant-weakness category (`factual` or `stylistic`) that drives the research branch.
 
-The goal is to make ADK's core ideas concrete by building with them: agents and tools, shared
-state, the Runner's event model, and deterministic orchestration. On top of the pipeline itself,
-this repo adds a **runner that measures a real run** — iterations to convergence, total tokens,
-cost, and first-vs-final draft length.
+| Capability | ADK concept | Where |
+| --- | --- | --- |
+| Front-door coordinator | dynamic delegation (`transfer_to_agent`) | `agent.py` |
+| Research agent as a tool | agent-as-tool (`AgentTool`) | `research.py` |
+| Critic-gated refinement | custom agent (`BaseAgent`) | `orchestration.py` |
+| Style detector | callbacks (`after_model_callback`) | `guardrails.py` |
+| Metrics plugin | plugins (`BasePlugin` on an `App`) | `plugins.py` |
+| Question selection | human-in-the-loop (tool confirmation) | `agent.py` |
+
+The pipeline is **model-agnostic**: every capability works identically on Gemini and Claude, and
+the swap is a pure config change (see below). On top of the pipeline, a runner **measures a real
+run** — iterations to convergence, total tokens, cost, and first-vs-final draft length — now
+collected by the metrics plugin.
 
 ## Prerequisites
 
@@ -54,6 +77,11 @@ uv sync                 # create the venv and install deps
 cp .env.example .env    # then edit .env and set GOOGLE_API_KEY
 ```
 
+The research agent uses a real web search. The default backend is **keyless
+DuckDuckGo** (via `ddgs`), so nothing extra is required. To route through Tavily instead, set
+`SEARCH_PROVIDER=tavily` and `TAVILY_API_KEY` in `.env`. All other knobs — the style thresholds,
+`MAX_ITERATIONS` — live in [`config.py`](writing_pipeline/config.py).
+
 ## Run it
 
 ### Notebook (recommended)
@@ -72,10 +100,13 @@ report with the four numbers.
 
 ```bash
 uv run writing-pipeline
+uv run writing-pipeline "How do mRNA vaccines train the immune system?"
 ```
 
-This runs the pipeline once, prints the topic / drafts / critiques as they stream, and writes a
-report to `reports/run-gemini.md`.
+The coordinator routes the request. With no argument it runs a default **specific question**,
+which goes straight to refinement and completes headless. (A broad theme would route to the
+human question-selection dialog, which needs the web UI.) The CLI prints the question / research /
+drafts / critiques as they stream, then writes a report to `reports/run-gemini.md`.
 
 ### Interactive (ADK web UI)
 
@@ -83,12 +114,20 @@ report to `reports/run-gemini.md`.
 uv run adk web
 ```
 
-Select `writing_pipeline` and run it from the browser.
+Select `writing_pipeline` and run it from the browser. Enter a **broad theme** (e.g. "time series
+forecasting") to see the human-in-the-loop step: the theme agent proposes three questions and a
+**confirmation dialog** asks you to pick or edit one before the article is written.
+
+> **Plugins do not run in `adk web`.** The metrics report is produced by a plugin, so
+> it appears under the CLI and the notebook, **not** the web UI. That's expected, not a bug — the
+> web UI is the surface for the human-in-the-loop dialog, the CLI/notebook for the metrics.
 
 ## Swap the model — same agents, different LLM
 
 The "model-agnostic" claim is easy to test. Switching from Gemini to Claude is a config change;
-the agents, the loop, and the sequence in [`agent.py`](writing_pipeline/agent.py) are untouched.
+the coordinator, the custom refinement loop, the tools, and the callbacks in
+[`agent.py`](writing_pipeline/agent.py) are untouched. `transfer_to_agent`, the research
+`AgentTool`, and tool confirmation all behave the same on both models.
 
 ```bash
 # in .env
@@ -110,11 +149,15 @@ MODEL = LiteLlm(model="anthropic/claude-sonnet-4-6")
 The report mirrors the article's blanks:
 
 ```
-- Iterations to convergence: 2 (critic called exit_loop)
+- Iterations to convergence: 2 (critic approved)
 - Total tokens: 4,812 (prompt 3,901 / output 911)
 - Cost: $0.0034
 - Draft length, first pass vs final: 196 -> 213 words
 ```
+
+Because research is gated on the critic's verdict, a run that only ever gets
+*stylistic* feedback makes **no** research calls — visibly fewer tokens than a factual run that
+grounds a claim. The notebook's "Critic-gated research" section shows the contrast directly.
 
 The numbers depend on the model and the topic — they're a snapshot, not a benchmark. A rerun
 converges differently.
@@ -129,11 +172,15 @@ converges differently.
 | Path | What it is |
 | --- | --- |
 | [`walkthrough.ipynb`](walkthrough.ipynb) | Step-by-step notebook — the primary surface |
-| [`writing_pipeline/agent.py`](writing_pipeline/agent.py) | The three agents, the loop, the sequence, and `exit_loop` |
+| [`writing_pipeline/agent.py`](writing_pipeline/agent.py) | Coordinator, routing tools, theme question-selection, the agents, and the `App` |
+| [`writing_pipeline/orchestration.py`](writing_pipeline/orchestration.py) | `RefinementAgent` (custom `BaseAgent`) + verdict parsing |
+| [`writing_pipeline/research.py`](writing_pipeline/research.py) | `web_search`, `research_agent`, and its `AgentTool` wrapper |
+| [`writing_pipeline/guardrails.py`](writing_pipeline/guardrails.py) | The deterministic style detector callback |
+| [`writing_pipeline/plugins.py`](writing_pipeline/plugins.py) | `MetricsPlugin` (`BasePlugin`) |
 | [`writing_pipeline/prompts.py`](writing_pipeline/prompts.py) | All agent instructions — the one place to tune prompts |
-| [`writing_pipeline/config.py`](writing_pipeline/config.py) | Model selection + `MAX_ITERATIONS` (all env-driven knobs) |
-| [`writing_pipeline/metrics.py`](writing_pipeline/metrics.py) | Token / cost / draft aggregation and the report |
-| [`writing_pipeline/runner.py`](writing_pipeline/runner.py) | `run_pipeline` and `run_single_agent` |
+| [`writing_pipeline/config.py`](writing_pipeline/config.py) | Model selection, `MAX_ITERATIONS`, style + search knobs (all env-driven) |
+| [`writing_pipeline/metrics.py`](writing_pipeline/metrics.py) | `RunMetrics` — the accumulator the plugin feeds, and the report |
+| [`writing_pipeline/runner.py`](writing_pipeline/runner.py) | `run_pipeline` and `run_single_agent` (drive the `App`) |
 | [`run.py`](run.py) | The `writing-pipeline` CLI |
 
 ## Costs and limitations

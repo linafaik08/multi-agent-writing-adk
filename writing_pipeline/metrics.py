@@ -1,17 +1,22 @@
 """Collect the numbers the article asks for from a real run.
 
-ADK streams ``Event`` objects as the pipeline runs. This module watches that
-stream and aggregates:
+This module is the *accumulator*. In the extended pipeline it is fed by
+``MetricsPlugin`` rather than by a hand-rolled loop in the runner:
 
-  * tokens      -- summed from ``event.usage_metadata`` across every model call
-  * iterations  -- how many drafts the writer produced inside the loop
-  * convergence -- whether the critic called exit_loop (vs hitting the cap)
-  * drafts      -- captured from ``event.actions.state_delta["draft"]`` in order,
-                   so drafts[0] is the first pass and drafts[-1] is the final one
-  * cost        -- prompt/output tokens * per-model rates (PRICING below)
+  * tokens      -- added from each model call's ``usage_metadata`` (plugin's
+                   ``after_model_callback``), so every agent and every model
+                   call is counted globally.
+  * drafts      -- captured from ``state_delta["draft"]`` in order, so drafts[0]
+                   is the first pass and drafts[-1] is the final one.
+  * iterations  -- the RefinementAgent emits an ``iterations`` marker; we fall
+                   back to ``len(drafts)`` if it is absent.
+  * convergence -- the RefinementAgent emits ``converged_early`` (True when the
+                   critic approved, vs hitting the cap). This replaces the old
+                   exit_loop signal.
+  * cost        -- prompt/output tokens * per-model rates (PRICING below).
 
-None of this lives in the article's snippets -- it's the layer you need to turn
-a run into the four blanks in §3.2.
+The split of ``add_usage`` (tokens) from ``observe_event`` (state) keeps token
+counting on the model-call hook and avoids double counting events.
 """
 
 from dataclasses import dataclass, field
@@ -32,7 +37,7 @@ def _word_count(text: str | None) -> int:
 
 @dataclass
 class RunMetrics:
-    """Accumulates token/draft/convergence data as events arrive."""
+    """Accumulates token/draft/convergence data as a run streams."""
 
     model_name: str
     max_iterations: int
@@ -44,37 +49,50 @@ class RunMetrics:
     critiques: list[str] = field(default_factory=list)
     topic: str | None = None
     converged_early: bool = False
+    _iterations_marker: int | None = None
 
-    def observe(self, event) -> None:
-        """Feed one ADK event in. Safe to call on every event of a run."""
-        # Token usage rides on the events that carry a model response.
-        usage = getattr(event, "usage_metadata", None)
-        if usage:
-            self.prompt_tokens += usage.prompt_token_count or 0
-            self.output_tokens += usage.candidates_token_count or 0
-            self.total_tokens += usage.total_token_count or 0
+    # --- ingestion (called by MetricsPlugin) -----------------------------
 
-        # output_key writes show up as state deltas.
+    def add_usage(self, usage) -> None:
+        """Add one model call's token usage. Safe to call on every call."""
+        if not usage:
+            return
+        self.prompt_tokens += usage.prompt_token_count or 0
+        self.output_tokens += usage.candidates_token_count or 0
+        self.total_tokens += usage.total_token_count or 0
+
+    def observe_event(self, event) -> None:
+        """Capture state writes (drafts, critiques, topic, convergence markers).
+
+        Token usage is intentionally NOT read here -- it comes from add_usage on
+        the model-call hook, so events never double-count tokens.
+        """
         actions = getattr(event, "actions", None)
         delta = getattr(actions, "state_delta", None) if actions else None
-        if delta:
-            if delta.get("topic"):
-                self.topic = delta["topic"]
-            if "draft" in delta:
-                self.drafts.append(delta["draft"])
-            if delta.get("critique"):
-                self.critiques.append(delta["critique"])
-
-        # A call to exit_loop means the critic decided the draft was good enough.
-        for call in event.get_function_calls():
-            if call.name == "exit_loop":
-                self.converged_early = True
+        if not delta:
+            return
+        # The chosen question (or the legacy topic) is what the article was about.
+        if delta.get("selected_question"):
+            self.topic = delta["selected_question"]
+        elif delta.get("topic"):
+            self.topic = delta["topic"]
+        if "draft" in delta:
+            self.drafts.append(delta["draft"])
+        if delta.get("critique"):
+            self.critiques.append(delta["critique"])
+        if "converged_early" in delta:
+            self.converged_early = bool(delta["converged_early"])
+        if "iterations" in delta:
+            self._iterations_marker = delta["iterations"]
 
     # --- derived figures -------------------------------------------------
 
     @property
     def iterations(self) -> int:
-        """Number of writer->critic rounds (== drafts produced in the loop)."""
+        """Writer->critic rounds. Prefers the orchestrator's marker; falls back
+        to the number of drafts produced."""
+        if self._iterations_marker is not None:
+            return self._iterations_marker
         return len(self.drafts)
 
     @property
@@ -105,7 +123,7 @@ class RunMetrics:
             else "n/a (no pricing for this model -- add it to PRICING)"
         )
         stop = (
-            "critic called exit_loop"
+            "critic approved"
             if self.converged_early
             else f"hit max_iterations ({self.max_iterations})"
         )
