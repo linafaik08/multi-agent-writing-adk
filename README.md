@@ -2,12 +2,14 @@
 **A Practical Series on Designing Agents, Tools, and Orchestration with the Agent Development Kit**
 
 - Author: [Lina Faik](https://www.linkedin.com/in/lina-faik/)
+- Articles: the full series is published on [The AI Practitioner](https://aipractitioner.substack.com/)
 - Creation date: June 2026
-- Last update: June 2026
+- Last update: July 2026
 
 ## Objective
 
-This repo is the runnable companion to the article. It builds a **self-improving writing
+This repo is the runnable companion to the article (find it and the rest of the series on
+[The AI Practitioner](https://aipractitioner.substack.com/)). It builds a **self-improving writing
 pipeline** on Google's [Agent Development Kit (ADK)](https://google.github.io/adk-docs/): agents
 collaborate to write a short popular-science article and improve it through rounds of critique.
 
@@ -82,7 +84,7 @@ DuckDuckGo** (via `ddgs`), so nothing extra is required. To route through Tavily
 `SEARCH_PROVIDER=tavily` and `TAVILY_API_KEY` in `.env`. All other knobs — the style thresholds,
 `MAX_ITERATIONS` — live in [`config.py`](writing_pipeline/config.py).
 
-## Run it
+## Running locally
 
 ### Notebook (recommended)
 
@@ -122,7 +124,25 @@ forecasting") to see the human-in-the-loop step: the theme agent proposes three 
 > it appears under the CLI and the notebook, **not** the web UI. That's expected, not a bug — the
 > web UI is the surface for the human-in-the-loop dialog, the CLI/notebook for the metrics.
 
-## Swap the model — same agents, different LLM
+## Deploying to Cloud Run
+
+To run the pipeline as a hosted service — a public URL serving the ADK web UI, so the
+human-in-the-loop dialog works in the browser — use the deploy script:
+
+```bash
+cp .env.example .env    # set your API key, then the DEPLOYMENT settings (project, region, ...)
+./deploy.sh
+```
+
+`deploy.sh` reads its configuration from `.env`, provisions the Google Cloud resources (Secret
+Manager for the key, and — optionally — Cloud SQL for persistent sessions), builds a container, and
+deploys to Cloud Run, printing the public URL. It works on Gemini or Claude by flipping
+`MODEL_PROVIDER`, and session persistence is a `PERSIST_SESSIONS` toggle.
+
+See **[DEPLOY.md](DEPLOY.md)** for the full runbook: prerequisites, the step-by-step, cost controls,
+access control, and teardown.
+
+## Switching models (Gemini ↔ Claude)
 
 The "model-agnostic" claim is easy to test. Switching from Gemini to Claude is a config change;
 the coordinator, the custom refinement loop, the tools, and the callbacks in
@@ -144,7 +164,7 @@ from google.adk.models.lite_llm import LiteLlm
 MODEL = LiteLlm(model="anthropic/claude-sonnet-4-6")
 ```
 
-## What a run produces
+## Run output and metrics
 
 The report mirrors the article's blanks:
 
@@ -181,7 +201,10 @@ converges differently.
 | [`writing_pipeline/config.py`](writing_pipeline/config.py) | Model selection, `MAX_ITERATIONS`, style + search knobs (all env-driven) |
 | [`writing_pipeline/metrics.py`](writing_pipeline/metrics.py) | `RunMetrics` — the accumulator the plugin feeds, and the report |
 | [`writing_pipeline/runner.py`](writing_pipeline/runner.py) | `run_pipeline` and `run_single_agent` (drive the `App`) |
+| [`writing_pipeline/requirements.txt`](writing_pipeline/requirements.txt) | Runtime deps installed into the Cloud Run image |
 | [`run.py`](run.py) | The `writing-pipeline` CLI |
+| [`deploy.sh`](deploy.sh) | One-command Cloud Run deploy — reads config from `.env` |
+| [`DEPLOY.md`](DEPLOY.md) | Deployment runbook (prerequisites, steps, cost, teardown) |
 
 ## Costs and limitations
 
