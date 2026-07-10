@@ -4,6 +4,10 @@ google-adk>=1.0.0
 litellm>=1.0.0
 python-dotenv>=1.0.0
 ddgs>=6.0.0
-# Pure-Python Postgres driver for the optional persistent session store
-# (PERSIST_SESSIONS=true). Unused when running with in-memory sessions.
-pg8000>=1.30
+# Persistent session store (PERSIST_SESSIONS=true): ADK's DatabaseSessionService
+# builds an *async* SQLAlchemy engine, so it needs SQLAlchemy plus an *async* driver.
+# asyncpg is the async Postgres driver (a sync driver like pg8000 is rejected by
+# create_async_engine). The container's `google-adk[a2a]` install bundles neither, so
+# pin both here. Both are unused when running with in-memory sessions.
+sqlalchemy>=2.0
+asyncpg>=0.29

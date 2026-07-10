@@ -70,7 +70,10 @@ if [ "$MODEL_PROVIDER" = "claude" ]; then
   SECRETS="ANTHROPIC_API_KEY=${ANTHROPIC_KEY_SECRET}:latest"
 else
   ensure_secret_from_env "$GOOGLE_KEY_SECRET" "GOOGLE_API_KEY"
-  MODEL_ENV="MODEL_PROVIDER=gemini,GOOGLE_GENAI_USE_VERTEXAI=FALSE,GEMINI_MODEL=${GEMINI_MODEL},LOOP_MAX_ITERATIONS=${LOOP_MAX_ITERATIONS}"
+  # GOOGLE_GENAI_USE_ENTERPRISE=0 is required: adk deploy bakes ENTERPRISE=1 into the
+  # image, and google-genai lets ENTERPRISE override GOOGLE_GENAI_USE_VERTEXAI — so
+  # without this the container would route to Vertex (aiplatform) instead of AI Studio.
+  MODEL_ENV="MODEL_PROVIDER=gemini,GOOGLE_GENAI_USE_VERTEXAI=FALSE,GOOGLE_GENAI_USE_ENTERPRISE=0,GEMINI_MODEL=${GEMINI_MODEL},LOOP_MAX_ITERATIONS=${LOOP_MAX_ITERATIONS}"
   SECRETS="GOOGLE_API_KEY=${GOOGLE_KEY_SECRET}:latest"
 fi
 
@@ -86,7 +89,7 @@ ADK_FLAGS=( --with_ui )
 if [ "$PERSIST_SESSIONS" = "true" ]; then
   gcloud sql instances describe "$SQL_INSTANCE" >/dev/null 2>&1 \
     || gcloud sql instances create "$SQL_INSTANCE" \
-         --database-version=POSTGRES_16 --tier=db-f1-micro --edition=ENTERPRISE --region="$REGION"
+         --database-version=POSTGRES_15 --tier=db-f1-micro --region="$REGION"
   gcloud sql databases describe "$SQL_DB" --instance="$SQL_INSTANCE" >/dev/null 2>&1 \
     || gcloud sql databases create "$SQL_DB" --instance="$SQL_INSTANCE"
 
@@ -96,7 +99,7 @@ if [ "$PERSIST_SESSIONS" = "true" ]; then
     DB_PASS="$(openssl rand -hex 24)"   # 24 random bytes as hex (URL-safe)
     gcloud sql users create "$SQL_USER" --instance="$SQL_INSTANCE" --password="$DB_PASS"
     CONN="$(gcloud sql instances describe "$SQL_INSTANCE" --format='value(connectionName)')"
-    DB_URL="postgresql+pg8000://${SQL_USER}:${DB_PASS}@/${SQL_DB}?unix_sock=/cloudsql/${CONN}/.s.PGSQL.5432"
+    DB_URL="postgresql+asyncpg://${SQL_USER}:${DB_PASS}@/${SQL_DB}?host=/cloudsql/${CONN}"
     printf "%s" "$DB_URL" | gcloud secrets create "$DB_URL_SECRET" --data-file=-
   fi
   CONN="$(gcloud sql instances describe "$SQL_INSTANCE" --format='value(connectionName)')"
@@ -112,6 +115,11 @@ if [ "$PERSIST_SESSIONS" = "true" ]; then
   # Secret Manager (mounted as an env var above) and out of the image. The double quotes
   # are intentional: they survive into the CMD so the URL expands safely at runtime.
   ADK_FLAGS+=( --session_service_uri='"$SESSION_DB_URL"' )
+else
+  # In-memory sessions: detach any Cloud SQL that a previous (persistent) revision
+  # attached, so switching PERSIST_SESSIONS true->false leaves a clean revision.
+  # (Does NOT delete the Cloud SQL instance itself — pause/delete it per DEPLOY.md §4.)
+  RUN_FLAGS+=( --clear-cloudsql-instances )
 fi
 
 RUN_FLAGS+=( --set-secrets="$SECRETS" )

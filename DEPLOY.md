@@ -154,7 +154,6 @@ SERVICE_NAME=$(grep -E '^SERVICE_NAME=' .env | cut -d= -f2- | tr -d '"'\''')
 
 cat <<EOF
 Cloud Run service : https://console.cloud.google.com/run/detail/$REGION/$SERVICE_NAME/metrics?project=$PROJECT_ID
-Cloud Run logs    : https://console.cloud.google.com/run/detail/$REGION/$SERVICE_NAME/logs?project=$PROJECT_ID
 Cloud Build       : https://console.cloud.google.com/cloud-build/builds?project=$PROJECT_ID
 Artifact Registry : https://console.cloud.google.com/artifacts?project=$PROJECT_ID
 Secret Manager    : https://console.cloud.google.com/security/secret-manager?project=$PROJECT_ID
@@ -197,9 +196,13 @@ on). It is controlled by `PERSIST_SESSIONS` in `.env`:
 
 **To switch from persistent back to in-memory** once you're done testing:
 
-1. Set `PERSIST_SESSIONS="false"` in `.env` and re-run `./deploy.sh`. The new revision
-   drops the Postgres session store and the Cloud SQL attachment.
-2. Stop the Cloud SQL cost (it is the only always-on component):
+1. Set `PERSIST_SESSIONS="false"` in `.env` and re-run `./deploy.sh`. This redeploys a
+   **new revision of the same service** (same name, same URL) that replaces the live one
+   — it drops the `SESSION_DB_URL` secret and detaches Cloud SQL, so sessions become
+   in-memory. It is not a second service; earlier revisions stay in history for rollback.
+2. **Stop the Cloud SQL cost.** The redeploy detaches the database from the service but
+   does **not** delete the instance — it keeps running and billing (~$8–10/month) until
+   you pause or remove it:
 
    ```bash
    gcloud sql instances patch adk-sessions --activation-policy=NEVER   # pause, keeps data
