@@ -1,0 +1,9 @@
+# Runtime deps for the Cloud Run image (adk deploy installs these from the agent dir).
+# Mirrors pyproject.toml; google-adk is also auto-installed by the generated Dockerfile.
+google-adk>=1.0.0
+litellm>=1.0.0
+python-dotenv>=1.0.0
+ddgs>=6.0.0
+# Pure-Python Postgres driver for the optional persistent session store
+# (PERSIST_SESSIONS=true). Unused when running with in-memory sessions.
+pg8000>=1.30
