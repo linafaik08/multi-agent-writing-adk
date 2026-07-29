@@ -40,6 +40,35 @@ def _extract_text(llm_response: LlmResponse) -> str | None:
     return "\n".join(texts).strip() or None
 
 
+def measure_style(draft: str) -> dict:
+    """Measure a draft against the style thresholds. Pure: no ADK, no I/O.
+
+    Kept separate from the callback so the same measurements can run anywhere
+    a plain string is available -- notably the ``style_guardrail_v1`` eval
+    metric, which scores the writer's final response. The metric and the
+    guardrail cannot drift apart because they are the same function.
+    """
+    sentences = [s for s in _SENTENCE_SPLIT_RE.split(draft) if s.strip()]
+    long_sentences = [
+        s.strip() for s in sentences if len(s.split()) > SENTENCE_WORD_CEILING
+    ]
+    total_words = len(draft.split())
+    em_dashes = draft.count("—")  # em dash
+    passive_hits = [m.group(0) for m in _PASSIVE_RE.finditer(draft)]
+
+    length_ok = DRAFT_WORD_MIN <= total_words <= DRAFT_WORD_MAX
+
+    return {
+        "total_words": total_words,
+        "length_ok": length_ok,
+        "length_target": [DRAFT_WORD_MIN, DRAFT_WORD_MAX],
+        "long_sentences": long_sentences,
+        "sentence_word_ceiling": SENTENCE_WORD_CEILING,
+        "em_dash_count": em_dashes,
+        "passive_voice_candidates": passive_hits,
+    }
+
+
 def style_detector(
     callback_context: CallbackContext, llm_response: LlmResponse
 ) -> None:
@@ -51,26 +80,7 @@ def style_detector(
     if not draft:
         return None
 
-    sentences = [s for s in _SENTENCE_SPLIT_RE.split(draft) if s.strip()]
-    long_sentences = [
-        s.strip() for s in sentences if len(s.split()) > SENTENCE_WORD_CEILING
-    ]
-    total_words = len(draft.split())
-    em_dashes = draft.count("—")  # em dash
-    passive_hits = [m.group(0) for m in _PASSIVE_RE.finditer(draft)]
-
-    length_ok = DRAFT_WORD_MIN <= total_words <= DRAFT_WORD_MAX
-
-    report = {
-        "total_words": total_words,
-        "length_ok": length_ok,
-        "length_target": [DRAFT_WORD_MIN, DRAFT_WORD_MAX],
-        "long_sentences": long_sentences,
-        "sentence_word_ceiling": SENTENCE_WORD_CEILING,
-        "em_dash_count": em_dashes,
-        "passive_voice_candidates": passive_hits,
-    }
     # Delta-aware: mutating callback_context.state records a state_delta the
     # critic, the plugin, and the runner all see.
-    callback_context.state["style_report"] = report
+    callback_context.state["style_report"] = measure_style(draft)
     return None

@@ -20,6 +20,7 @@ State flows through ``output_key`` and explicit ``state_delta`` events. Routing 
 
 from google.adk.agents import LlmAgent
 from google.adk.apps import App
+from google.adk.tools import request_input
 from google.adk.tools.tool_context import ToolContext
 
 from . import prompts
@@ -67,6 +68,22 @@ def adjust_current_draft(instruction: str, tool_context: ToolContext) -> dict:
     Args:
       instruction: The user's adjustment, verbatim (e.g. 'make it shorter').
     """
+    # Guard the precondition in code, not only in the instruction.
+    #
+    # COORDINATOR_INSTRUCTION already says "if there is no draft, never choose
+    # route 3" -- and the routing eval caught the model doing it anyway on
+    # "make it shorter" with empty state. A prompt is a request; this is a
+    # guarantee. Refusing without setting `transfer_to_agent` leaves the
+    # coordinator in control, so it can pick a valid route instead.
+    if not (tool_context.state.get("draft") or "").strip():
+        return {
+            "error": "no_draft",
+            "message": (
+                "There is no draft to adjust. Use `start_from_theme` for a broad "
+                "theme, or `start_new_piece` for a specific question."
+            ),
+        }
+
     # Seed as critic feedback. Tag it stylistic so the first revision does not
     # fire a research call unless a later critic pass asks for one.
     tool_context.state["critique"] = (
@@ -78,49 +95,85 @@ def adjust_current_draft(instruction: str, tool_context: ToolContext) -> dict:
 
 
 # --- Human-in-the-loop question selection -----------------------------------
+#
+# Two tools plus one of ADK's own, in sequence:
+#
+#   propose_questions(questions)  -- record the candidates in state
+#   adk_request_input(...)        -- ADK's long-running tool: pause, ask, resume
+#   select_question(choice)       -- resolve the answer, seed state, hand off
+#
+# The middle step used to be ``request_confirmation``, and that was a design
+# error worth recording. ``request_confirmation`` is a *yes/no* primitive: its
+# reply is ``{"confirmed": bool}``, so the UI can only offer Confirm and
+# Reject. Asked to "pick one of three", a human running ``adk web`` had no way
+# to say "the second one" -- confirming silently accepted the first. The
+# feature read as working in every test and was unusable in the browser.
+#
+# ``request_input`` takes a ``response_schema``, which is what gives the client
+# something to render a real choice with, and what makes "or write your own"
+# expressible at all.
+
 
 def propose_questions(questions: list[str], tool_context: ToolContext) -> dict:
-    """Pause for a human to choose (or edit) one of three candidate questions.
+    """Record the candidate questions so a human can choose between them.
 
-    Advanced tool confirmation: the first call requests confirmation with the candidates as the payload and suspends the run (rendered as a dialog in ``adk web``). On resume, the human's selection/edit arrives on
-    ``tool_context.tool_confirmation`` and we write the chosen question to state, then hand off to refinement.
+    Deliberately does not pause. It stores the candidates in state so
+    ``select_question`` can resolve an answer like "1" back to the exact text,
+    without trusting the model to copy it faithfully.
 
     Args:
       questions: The three candidate questions to offer the human.
     """
-    confirmation = tool_context.tool_confirmation
-    if confirmation is None:
-        tool_context.request_confirmation(
-            hint=(
-                "Choose one of these questions, or edit/replace it, to write "
-                "about. Reply with a payload like "
-                '{"selected_index": 0} or {"edited": "your question"}.'
-            ),
-            payload={"candidates": list(questions), "selected_index": 0},
-        )
-        return {"status": "awaiting_human_selection", "candidates": list(questions)}
+    candidates = [q.strip() for q in questions if q and q.strip()]
+    tool_context.state["candidates"] = candidates
+    return {
+        "candidates": candidates,
+        "next_step": (
+            "Call adk_request_input to ask the human which one to write about, "
+            "then call select_question with their answer."
+        ),
+    }
 
-    # Resumed with the human's response.
-    payload = confirmation.payload or {}
-    chosen = None
-    if isinstance(payload, dict):
-        if payload.get("edited"):
-            chosen = str(payload["edited"]).strip()
-        elif payload.get("selected_question"):
-            chosen = str(payload["selected_question"]).strip()
-        elif payload.get("selected") and isinstance(payload["selected"], str):
-            chosen = payload["selected"].strip()
-        elif isinstance(payload.get("selected_index"), int):
-            idx = payload["selected_index"]
-            if 0 <= idx < len(questions):
-                chosen = questions[idx]
+
+def select_question(choice: str, tool_context: ToolContext) -> dict:
+    """Resolve the human's answer to a question, then hand off to refinement.
+
+    ``choice`` is whatever the human said. Two forms are accepted, and the
+    resolution is done here in Python rather than by the model:
+
+      * an index -- "0", "2", or 1-based "1", "3" -- resolved against the
+        candidates recorded by ``propose_questions``
+      * anything else -- treated as the question the human wrote themselves
+
+    Args:
+      choice: The human's answer, verbatim.
+    """
+    candidates = tool_context.state.get("candidates") or []
+    answer = (choice or "").strip()
+
+    chosen, how = None, "edited"
+    if answer.isdigit() and candidates:
+        index = int(answer)
+        if 0 <= index < len(candidates):
+            chosen, how = candidates[index], "index"
+        elif 1 <= index <= len(candidates):
+            # Humans reading a numbered list often count from 1.
+            chosen, how = candidates[index - 1], "index"
+    if chosen is None:
+        chosen = answer
+
     if not chosen:
-        chosen = questions[0] if questions else ""
+        # Never invent a question, and never silently default to the first one
+        # -- that was the old bug. Ask again instead.
+        return {
+            "error": "no_choice",
+            "message": "No question was chosen. Ask the human again with adk_request_input.",
+        }
 
     tool_context.state["selected_question"] = chosen
     tool_context.actions.transfer_to_agent = "refinement_agent"
     tool_context.actions.skip_summarization = True
-    return {"selected_question": chosen}
+    return {"selected_question": chosen, "resolved_by": how}
 
 
 # --- The agents ------------------------------------------------------------
@@ -134,7 +187,11 @@ theme_agent = LlmAgent(
         "destination for a broad field, not an already-specific question."
     ),
     instruction=prompts.THEME_INSTRUCTION,
-    tools=[propose_questions],
+    # request_input is ADK's own long-running tool: calling it suspends the run
+    # until a client answers. Unlike request_confirmation it carries a
+    # response_schema, so the human can pick an option rather than only
+    # approving one.
+    tools=[propose_questions, request_input, select_question],
 )
 
 writer_agent = LlmAgent(

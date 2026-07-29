@@ -92,7 +92,7 @@ The notebook is the best way to explore the pipeline — it runs each stage in i
 full loop, and renders the metrics.
 
 ```bash
-uv run jupyter lab walkthrough.ipynb
+uv run jupyter lab notebooks/walkthrough.ipynb
 ```
 
 Then *Run All*. You'll see the topic, a first draft, a critique, the revised drafts, and finally a
@@ -123,6 +123,59 @@ forecasting") to see the human-in-the-loop step: the theme agent proposes three 
 > **Plugins do not run in `adk web`.** The metrics report is produced by a plugin, so
 > it appears under the CLI and the notebook, **not** the web UI. That's expected, not a bug — the
 > web UI is the surface for the human-in-the-loop dialog, the CLI/notebook for the metrics.
+
+## Evaluating the pipeline
+
+The pipeline is also **tested**, with ADK's evaluation stack. Install the extra first — `adk eval`
+refuses to start without it:
+
+```bash
+uv sync --extra eval
+```
+
+### Notebook (recommended)
+
+```bash
+uv run jupyter lab notebooks/evaluation.ipynb
+```
+
+The guided tour: what an eval harness can actually see, how a case is built, a deliberate failure
+and its fix, sub-agent evals, rubric judging, and a simulated user. Sections 1–7 and 9 are cheap;
+8 and 10 use LLM judges and are marked ⚠️.
+
+### The suite
+
+```bash
+uv run pytest tests/ -m "not judge and not live"   # the gate: cents, ~1 min
+uv run pytest tests/ -m judge                      # the dashboard: dollars, minutes
+uv run adk test writing_pipeline                   # conformance replay: free, mocked model
+```
+
+### The CLI
+
+```bash
+uv run adk eval writing_pipeline \
+  evals/evalsets/routing.evalset.json \
+  --config_file_path evals/configs/fast.json \
+  --print_detailed_results
+```
+
+Results land in `writing_pipeline/.adk/eval_history/`, and carry the **whole final session** —
+which is how `iterations`, `converged_early` and `style_report` are recoverable even though no
+metric can see them.
+
+> **Three tiers, and this repo deliberately skips the middle one.** Routing is checked with
+> deterministic trajectory metrics; the article is judged against rubrics. Nothing uses
+> `response_match_score`, because it is ROUGE-1 overlap against a reference answer and there is no
+> such thing as *the* correct article. **Gate on the deterministic tier only** — judge metrics flap,
+> and a gate that flaps is a gate people learn to ignore.
+
+Writing these evals found five real things — a route that fired without a draft, a pipeline that
+answered with the critic's verdict instead of the article, five metrics that quietly need a GCP
+project, a simulated user that cannot answer a confirmation dialog, and a simulator budget set below
+the length of its own plan. The write-up is in
+**[ARTICLE_EVALUATION.md](ARTICLE_EVALUATION.md)**; **[evals/README.md](evals/README.md)** is the map
+and the commands.
 
 ## Deploying to Cloud Run
 
@@ -191,7 +244,8 @@ converges differently.
 
 | Path | What it is |
 | --- | --- |
-| [`walkthrough.ipynb`](walkthrough.ipynb) | Step-by-step notebook — the primary surface |
+| [`notebooks/walkthrough.ipynb`](notebooks/walkthrough.ipynb) | Step-by-step tour of the pipeline — the primary surface |
+| [`notebooks/evaluation.ipynb`](notebooks/evaluation.ipynb) | The evaluation tour — what a harness can see, and how to test it |
 | [`writing_pipeline/agent.py`](writing_pipeline/agent.py) | Coordinator, routing tools, theme question-selection, the agents, and the `App` |
 | [`writing_pipeline/orchestration.py`](writing_pipeline/orchestration.py) | `RefinementAgent` (custom `BaseAgent`) + verdict parsing |
 | [`writing_pipeline/research.py`](writing_pipeline/research.py) | `web_search`, `research_agent`, and its `AgentTool` wrapper |
@@ -202,6 +256,9 @@ converges differently.
 | [`writing_pipeline/metrics.py`](writing_pipeline/metrics.py) | `RunMetrics` — the accumulator the plugin feeds, and the report |
 | [`writing_pipeline/runner.py`](writing_pipeline/runner.py) | `run_pipeline` and `run_single_agent` (drive the `App`) |
 | [`writing_pipeline/requirements.txt`](writing_pipeline/requirements.txt) | Runtime deps installed into the Cloud Run image |
+| [`writing_pipeline/tests/`](writing_pipeline/tests/) | `adk test` conformance recordings — replayed against a mocked model, free |
+| [`evals/`](evals/) | Everything evaluation: eval sets, scoring configs, three custom metrics, fixtures |
+| [`tests/`](tests/) | The pytest harness — sub-agent evals, state assertions, and the free deterministic tests |
 | [`run.py`](run.py) | The `writing-pipeline` CLI |
 | [`deploy.sh`](deploy.sh) | One-command Cloud Run deploy — reads config from `.env` |
 | [`DEPLOY.md`](DEPLOY.md) | Deployment runbook (prerequisites, steps, cost, teardown) |

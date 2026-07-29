@@ -1,0 +1,173 @@
+{
+  "eval_set_id": "refinement",
+  "name": "Refinement sub-agents",
+  "description": "The writer's research gate and the critic's verdict contract, tested on each agent in ISOLATION via AgentEvaluator's agent_name= argument. `adk eval` cannot run these -- it has no way to target a sub-agent. Through the coordinator these behaviours are buried under routing noise; here they are the only thing happening.",
+  "eval_cases": [
+    {
+      "eval_id": "writer_grounds_when_directive_set",
+      "conversation": [
+        {
+          "invocation_id": "writer_grounds_when_directive_set_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Begin."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "A revised draft in which the flagged claim is grounded or hedged."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "research_agent",
+                "args": {}
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "How are foundation models changing time series forecasting?",
+          "draft": "Foundation models are reshaping demand planning. Chronos improves accuracy by 47% over ARIMA on every known benchmark, which makes classical methods obsolete overnight.",
+          "critique": "VERDICT: revise\nCATEGORY: factual\nFIXES:\n1. The 47% claim is unsourced.",
+          "research_directive": "Ground the claim that Chronos improves accuracy by 47% over ARIMA."
+        }
+      }
+    },
+    {
+      "eval_id": "writer_skips_research_when_no_directive",
+      "conversation": [
+        {
+          "invocation_id": "writer_skips_research_when_no_directive_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Begin."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "A first draft, written without any research call."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "!research_agent",
+                "args": {}
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "How are foundation models changing time series forecasting?",
+          "draft": "",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    },
+    {
+      "eval_id": "critic_emits_parseable_verdict",
+      "conversation": [
+        {
+          "invocation_id": "critic_emits_parseable_verdict_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Begin."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "VERDICT: revise\nCATEGORY: stylistic\nFIXES:\n1. ..."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "How are foundation models changing time series forecasting?",
+          "draft": "Foundation models are reshaping how forecasters approach demand planning. Instead of fitting one model per series, a single pretrained network is conditioned on the history it is shown, which means that the practitioner who once maintained a sprawling estate of per-series models and their attendant retraining schedules and monitoring dashboards can now maintain very much less than that. The practical consequence is that a team can produce a credible baseline in minutes rather than weeks.",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    },
+    {
+      "eval_id": "critic_flags_factual_gap",
+      "conversation": [
+        {
+          "invocation_id": "critic_flags_factual_gap_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Begin."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "VERDICT: revise\nCATEGORY: factual\nFIXES:\n1. The 47% figure is unsourced."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "How are foundation models changing time series forecasting?",
+          "draft": "Foundation models are reshaping demand planning. Instead of fitting one model per series, a single pretrained network is conditioned on the history it is shown. Chronos, for instance, improves accuracy by 47% over ARIMA on every known benchmark, which makes classical methods obsolete overnight. The practical consequence is that a team can produce a credible baseline in minutes rather than weeks.",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    }
+  ]
+}

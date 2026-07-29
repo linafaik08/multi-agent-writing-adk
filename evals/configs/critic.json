@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "verdict_parseable_v1": {
+      "threshold": 1.0
+    }
+  },
+  "customMetrics": {
+    "verdict_parseable_v1": {
+      "codeConfig": {
+        "name": "evals.metrics.verdict.verdict_parseable_v1"
+      },
+      "description": "The critic's response parses under the production parse_verdict. Scores 0 when the parser would silently fall through to its tolerant revise/stylistic default."
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "criteria": {
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.75,
+      "judgeModelOptions": {
+        "judgeModel": "gemini-2.5-flash",
+        "numSamples": 3
+      },
+      "rubrics": [
+        {
+          "rubricId": "answers_the_question",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubricContent": {
+            "textProperty": "The article answers the user's specific question directly, rather than describing the general topic around it."
+          }
+        },
+        {
+          "rubricId": "no_unsupported_numbers",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubricContent": {
+            "textProperty": "Every numeric, dated or superlative claim is either attributed to a source or hedged. No invented statistics."
+          }
+        },
+        {
+          "rubricId": "length_in_band",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubricContent": {
+            "textProperty": "The article is a single section of roughly 180-220 words -- not a stub, not an essay."
+          }
+        },
+        {
+          "rubricId": "plain_sentences",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubricContent": {
+            "textProperty": "No sentence is so long or so deeply nested that a reader must go back and re-read it."
+          }
+        },
+        {
+          "rubricId": "no_filler_opening",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubricContent": {
+            "textProperty": "The piece opens on something specific. It does not begin with a throat-clearing generality such as 'In today's rapidly evolving world'."
+          }
+        }
+      ]
+    },
+    "hallucinations_v1": {
+      "threshold": 0.7,
+      "evaluateIntermediateNlResponses": false,
+      "judgeModelOptions": {
+        "judgeModel": "gemini-2.5-flash",
+        "numSamples": 3
+      }
+    }
+  }
+}

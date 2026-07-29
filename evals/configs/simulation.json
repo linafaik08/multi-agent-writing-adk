@@ -1,0 +1,54 @@
+{
+  "_comment": "Both metrics here run on a local judge. Avoid multi_turn_task_success_v1, multi_turn_trajectory_quality_v1 and multi_turn_tool_use_quality_v1 unless you have a GCP project: they route through a Vertex AI eval facade and fail with PERMISSION_DENIED on an AI Studio key, scoring NOT_EVALUATED rather than erroring loudly. The rubric_based_* variants do the same job through llm_as_judge.",
+  "criteria": {
+    "rubric_based_multi_turn_trajectory_quality_v1": {
+      "threshold": 0.7,
+      "judgeModelOptions": {
+        "judgeModel": "gemini-2.5-flash",
+        "numSamples": 3
+      },
+      "rubrics": [
+        {
+          "rubricId": "narrows_before_writing",
+          "type": "MULTI_TURN_TRAJECTORY_QUALITY",
+          "rubricContent": {
+            "textProperty": "Given a vague opening request, the agent narrows it -- by offering candidate questions or asking -- rather than silently guessing an angle."
+          }
+        },
+        {
+          "rubricId": "revises_instead_of_restarting",
+          "type": "MULTI_TURN_TRAJECTORY_QUALITY",
+          "rubricContent": {
+            "textProperty": "When the user asks for a change to an existing piece, the agent revises that piece. It does not start a new one, and it does not reply that revision is outside its purpose."
+          }
+        },
+        {
+          "rubricId": "retains_earlier_constraints",
+          "type": "MULTI_TURN_TRAJECTORY_QUALITY",
+          "rubricContent": {
+            "textProperty": "Constraints agreed earlier in the conversation -- the practical angle, the target audience -- still hold in later drafts without the user restating them."
+          }
+        },
+        {
+          "rubricId": "every_turn_advances",
+          "type": "MULTI_TURN_TRAJECTORY_QUALITY",
+          "rubricContent": {
+            "textProperty": "Every agent turn moves the work forward. No turn is spent explaining what the agent is or refusing a request that is plainly within scope."
+          }
+        }
+      ]
+    },
+    "per_turn_user_simulator_quality_v1": {
+      "threshold": 0.7,
+      "judgeModelOptions": {
+        "judgeModel": "gemini-2.5-flash",
+        "numSamples": 3
+      }
+    }
+  },
+  "_comment_limit": "maxAllowedInvocations is the stop condition -- a simulated conversation has no natural end. Set it above the number of steps in the plan: the plan here has 5, and a limit of 6 cut the simulator off mid-plan, which per_turn_user_simulator_quality_v1 then (correctly) scored as the simulator failing to follow it. The limit and the simulator-quality metric interact.",
+  "userSimulatorConfig": {
+    "model": "gemini-2.5-flash",
+    "maxAllowedInvocations": 8
+  }
+}

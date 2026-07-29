@@ -1,0 +1,115 @@
+name: evals
+
+# The split that matters: tier-1 evals GATE, judge-based evals REPORT.
+#
+# Rubric and hallucination scores flap between runs -- this repo has watched the
+# same case score 0.667 and 0.71 on identical code. A gate that flaps is a gate
+# people learn to ignore, so the judge tier runs nightly and uploads its results
+# instead of blocking a merge.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # 03:17 UTC, off the hour so it does not queue behind everyone else's cron.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+env:
+  MODEL_PROVIDER: gemini
+  GOOGLE_GENAI_USE_VERTEXAI: "FALSE"
+
+jobs:
+  # ---------------------------------------------------------------------
+  # Free. No model, no network. Runs on every push, finishes in seconds.
+  # ---------------------------------------------------------------------
+  unit:
+    name: unit (free, no model)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra eval
+      - name: Deterministic logic
+        run: uv run pytest tests/test_unit_parsing.py tests/test_routing_guard.py -q
+
+      # Replays recorded sessions against a MOCKED model: exact, and free.
+      # Catches an ADK upgrade or a prompt edit changing the shape of a run.
+      - name: Conformance replay
+        run: uv run adk test writing_pipeline
+
+  # ---------------------------------------------------------------------
+  # The gate. Tier 1 only: trajectories and deterministic custom metrics.
+  # Search is stubbed, num_runs=1. Cents, and about a minute.
+  # ---------------------------------------------------------------------
+  evals-fast:
+    name: evals (tier 1, gating)
+    runs-on: ubuntu-latest
+    needs: unit
+    if: github.event_name != 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra eval
+
+      - name: Routing and sub-agent evals
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: uv run pytest tests/ -m "not judge and not live" -q
+
+      # Proves the article's CLI invocation verbatim, so the docs cannot rot.
+      - name: CLI smoke test
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          uv run adk eval writing_pipeline \
+            evals/evalsets/routing.evalset.json:route_broad_theme \
+            --config_file_path evals/configs/fast.json \
+            --print_detailed_results
+
+  # ---------------------------------------------------------------------
+  # The dashboard. LLM judges, live search, simulation. Nightly, and it
+  # never blocks a merge -- continue-on-error is deliberate, not sloppy.
+  # ---------------------------------------------------------------------
+  evals-judge:
+    name: evals (tier 3, reporting)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra eval
+
+      - name: Rubric, hallucination and simulation evals
+        id: judge
+        continue-on-error: true
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          uv run pytest tests/ -m judge --live-search --num-runs=3 -q \
+            | tee judge-results.txt
+
+      # session_details in these files carries the whole final session --
+      # iterations, converged_early, style_report -- which no metric reports.
+      - name: Upload eval history
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-history-${{ github.run_number }}
+          path: |
+            judge-results.txt
+            writing_pipeline/.adk/eval_history/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Note the outcome
+        run: |
+          if [ "${{ steps.judge.outcome }}" = "failure" ]; then
+            echo "::warning::Judge-tier evals regressed. Not blocking; see the uploaded artifact."
+          fi

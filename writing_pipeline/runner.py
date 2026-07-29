@@ -114,22 +114,29 @@ async def run_single_agent(
     )
 
 
-# ADK marks a paused tool confirmation with a long-running function call of this
-# name; the client resumes by replying with a FunctionResponse carrying its id.
-_CONFIRMATION_FUNCTION_NAME = "adk_request_confirmation"
+# ADK suspends the run on a long-running function call of this name; the client
+# resumes by replying with a FunctionResponse carrying its id.
+#
+# This replaced ``adk_request_confirmation``. That one could only carry a
+# yes/no, so a human in ``adk web`` got Confirm and Reject and no way to say
+# "the second question" -- confirming silently accepted the first. See the note
+# in agent.py.
+_REQUEST_INPUT_FUNCTION_NAME = "adk_request_input"
 
 
 async def run_theme_selection(
     theme: str, select: int = 0, edited: str | None = None, on_event=None
 ) -> tuple[dict, RunMetrics, list[str]]:
-    """Drive the human-in-the-loop theme path end-to-end, auto-answering the
-    confirmation dialog.
+    """Drive the human-in-the-loop theme path end-to-end, answering for the human.
 
-    This is the notebook-runnable version of the human-in-the-loop path. A broad ``theme`` routes
-    to the theme agent, which proposes three questions and pauses for a human.
-    Here we answer programmatically instead of in ``adk web``: pick a candidate
-    by index with ``select``, or override it entirely with ``edited``. The flow
-    then resumes into refinement.
+    The notebook-runnable version of the HITL path. A broad ``theme`` routes to
+    the theme agent, which proposes three questions and then suspends on
+    ``adk_request_input``. Here we answer programmatically instead of in
+    ``adk web``: pick a candidate by index with ``select``, or write your own
+    question with ``edited``.
+
+    The reply is exactly what a person would type -- "1", or their own question
+    -- so this exercises the same resolution path the UI does.
 
     Returns ``(final_state, metrics, candidates)`` -- the last being the three
     questions that were offered. ``metrics`` covers the post-selection refinement
@@ -142,9 +149,8 @@ async def run_theme_selection(
     )
     runner = Runner(app=pipeline_app, session_service=session_service)
 
-    # --- Pass 1: run until the theme agent pauses for confirmation ----------
-    confirmation_id = None
-    candidates: list[str] = []
+    # --- Pass 1: run until the theme agent asks -----------------------------
+    request_id = None
     kickoff = types.Content(role="user", parts=[types.Part(text=theme)])
     async for event in runner.run_async(
         user_id=USER_ID, session_id=session_id, new_message=kickoff
@@ -152,32 +158,31 @@ async def run_theme_selection(
         if on_event is not None:
             on_event(event)
         for call in event.get_function_calls():
-            if call.name == _CONFIRMATION_FUNCTION_NAME:
-                confirmation_id = call.id
-                payload = (call.args or {}).get("toolConfirmation", {}).get("payload", {})
-                candidates = list(payload.get("candidates", []))
+            if call.name == _REQUEST_INPUT_FUNCTION_NAME:
+                request_id = call.id
 
-    if confirmation_id is None:
+    # Candidates come from state, written by propose_questions -- not from the
+    # model's prose in the request_input message, which nothing should re-parse.
+    session = await session_service.get_session(
+        app_name=APP_NAME, user_id=USER_ID, session_id=session_id
+    )
+    candidates = list(session.state.get("candidates") or [])
+
+    if request_id is None:
         # The coordinator didn't route to the theme agent (e.g. it read the
         # input as already specific). Nothing to resume.
-        session = await session_service.get_session(
-            app_name=APP_NAME, user_id=USER_ID, session_id=session_id
-        )
         return dict(session.state), _metrics_of(pipeline_app), candidates
 
-    # --- Pass 2: resume with the human's choice -----------------------------
-    if edited is not None:
-        chosen_payload = {"edited": edited}
-    else:
-        chosen_payload = {"selected_index": select}
+    # --- Pass 2: resume with the human's answer -----------------------------
+    reply = edited if edited is not None else str(select)
     answer = types.Content(
         role="user",
         parts=[
             types.Part(
                 function_response=types.FunctionResponse(
-                    id=confirmation_id,
-                    name=_CONFIRMATION_FUNCTION_NAME,
-                    response={"confirmed": True, "payload": chosen_payload},
+                    id=request_id,
+                    name=_REQUEST_INPUT_FUNCTION_NAME,
+                    response={"result": reply},
                 )
             )
         ],

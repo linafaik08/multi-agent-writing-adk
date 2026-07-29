@@ -30,6 +30,7 @@ from google.adk.agents import BaseAgent, LlmAgent
 from google.adk.agents.invocation_context import InvocationContext
 from google.adk.events.event import Event
 from google.adk.events.event_actions import EventActions
+from google.genai import types
 
 
 @dataclass
@@ -138,3 +139,19 @@ class RefinementAgent(BaseAgent):
             iterations=iterations,
             converged_early=converged,
         )
+
+        # Finish on the article, not on the critique.
+        #
+        # The loop's last sub-agent is the critic, so without this the
+        # invocation's final response is the verdict text -- "VERDICT: approve".
+        # That is wrong twice over: a user in `adk web` sees a review instead of
+        # their article, and every final-response metric (rubrics,
+        # hallucinations, response_match) scores the verdict rather than the
+        # prose. The quality eval set found this by scoring 0.0 on a perfectly
+        # good article.
+        draft = ctx.session.state.get("draft")
+        if draft:
+            yield Event(
+                author=self.name,
+                content=types.Content(role="model", parts=[types.Part(text=draft)]),
+            )

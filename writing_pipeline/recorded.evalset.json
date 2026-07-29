@@ -1,0 +1,218 @@
+{
+  "eval_set_id": "recorded",
+  "name": "recorded",
+  "eval_cases": [
+    {
+      "eval_id": "volcanoe",
+      "conversation": [
+        {
+          "invocation_id": "e-6e70d3fe-d228-4551-b1b7-ca9626a6b8ac",
+          "user_content": {
+            "parts": [
+              {
+                "function_response": {
+                  "id": "adk-97a3272d-f8ab-444d-aaac-1b7a39e013b1",
+                  "name": "adk_request_confirmation",
+                  "response": {
+                    "confirmed": true,
+                    "payload": {
+                      "questions": [
+                        "How do volcanic eruptions shape the Earth's climate and atmosphere, both in the short and long term?",
+                        "What role have volcanoes played in the rise and fall of ancient civilizations and human migration patterns?",
+                        "What are the cutting-edge technologies and scientific methods scientists are using to predict volcanic eruptions and minimize their hazards?"
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Volcanic eruptions are dramatic reminders of Earth's internal power, yet their reach extends far beyond the immediate blast, profoundly influencing our planet's climate and atmosphere. In the short term, massive eruptions can unleash vast quantities of ash and aerosols into the stratosphere. These tiny particles act like a global sunshade, reflecting sunlight back into space and causing a temporary cooling effect – like the global chill after the 1991 Mount Pinatubo eruption – sometimes lasting for several years. This atmospheric veil can even lead to vibrant sunsets and sunrises due to the scattering of light.\n\nOver vast geological timescales, however, the role of volcanoes shifts, becoming a different yet equally crucial force in shaping Earth's environment. Continuous volcanic activity, particularly from large igneous provinces, releases significant amounts of greenhouse gases like carbon dioxide. Individual eruptions might not drastically alter long-term CO2 levels. However, sustained volcanism over millions of years can warm the planet, contributing to periods of intense global heating. This slow, steady release of gases helps regulate Earth's climate over geological epochs. It balances other processes that remove CO2, highlighting our planet's deep connection to its ever-changing climate.",
+                "thought_signature": "CvYPARFNMg_HNS-FXU2L1k8Q7CRdXils5wbU8DnD8Xjl0LEr0WkuQoXeeapfoTR0L1qNlJ4unFEeVoKYrtjFb-oNThMFcCe9NRjBqhsZWKTGh74583V3ztT_qenQji95WBxgaW-T6zWuELzCO2JkCWqgm93bUKJ-o0a17GZ34stxr-_fnhhSS5W2vF-YlzT5ygTJDC17WG7T4fmaZqke4FH4CizmUc4D8KfPRCtjBLbzEuBubWd0Wg8cZugHg12bJVW7P54-W-YbMr07FA0xsxT83Aiccfh4Sf7HJfzkj1wRx-WQ0qXqD7wmtnsVsYTomGlc6qdNe18URrb7KSdZO_idoYx3rM77eQ_DxdUvWUxgVumn2Foggm9-PThzpv1ygnyqUGXbXKSPX82alPw1z4qqsS6hZOSOe4ZEIaXjmbDXYmTixzyTD9lBewY7mPnJ5ybUrHpTUXxVE8c-T1AZX8xg1envh2EQlFCT1bLVimRDHzgVmzBK791SPmVDKlWbYLQ1UnKPBWgO3eW4buvpsBMVCNgfkweAYufJ1BlZhPJ8sjQGeaUhCoZ9WmleISsDBFQDiB2LTFruBfxNdWBGqUVHHA-7y_EnIrMl4OQ_uGlAXgOiZ2BGHoZ2XDJzWwG7gHIp4-maZ91P0oWgZ2I3yRBDxDQTRs4EZZS5Yjz5ag2sajxufE2trqSvtmq1JF6bhDFUxNtVPd_JDKR8BJDySbpiMJHd1NFEvWkoDI6jlip8FdjEmIoxC7KEWotswrdH-aOyWm5yrHEIeft-D7h0KSUMMlw8BTyqehP4ApbG009G8a2G8XPdBRdYR0I20UxnSRD-bt5aS5kiOvr8rjWZvCamBP6b4zQDDZBLgdLDBlOZjAdCZggmdG-UWhPkHJY7sGmLuFphQ7hWo3K_8x59Aq0P4TfRwtKomxkxbhUdct_hF7NORq5awHzIay1g1BnfF7MDA1M49olVYb6auxwutgd7r6rZLMymOjo7b4odfNVz0N7AcZk7URjtcz-jGN962MVyAlgeGrxNdsQ_3WpmRspY6Llyakc0rO3gM79j0cdwqFIEKQW6XdqQJpjhVsc1RL8ymXIyE0ck54Qn028NC-raRQSssbTUPwy87NEwsInvG9hp4Og4DffQvfq6zrW55a5MrwN4ZcqnTgh7NLrB15RMr9JZGbXwuhEEdwJZeo-QwYby0bVk1R6sdU3Hn7Kr33qMli2ub0R-rNXanIIOPNwim1ehKgTSn6MOO4Jg-fbIb7iscBuFGTSMUK9kUKXT3UPPcGRDmuOU8ehIDUIiv-C0zJ_9VEZNMM-SbD694E_IYEQFwRkEnPXYqcjxzW7L_CSjyjIKvT9erEOPJC4AszrBAHPLvBWolNMWuaCT9m8ncqsdFri6F24RoJWcCH6r6iqSJWC4DmhHTTWG9KQE18CW1QSvdW5jN3na9pjLazF_teeaJr8NYAk-XALeTX_bLXsf4nPKI6xcVN_fSvHIhM6JaHfaRPSLRqS_D0P3W7hp8rgzd6TDhxia1UZtl9hmBa5Ym6ZuB1PFKqbQlp-84y6bC-9psmiMBvEq7I2FY6ARXMqykCkFBiewMZRJV1Z3RoZm6zf4op2bxeb_iWa56X6MzyrsW-g2Z0QYlbQwO-m62IlTHSZhmRU8vuzJrkz3Z7gWv6Va_0EDQHsJLi3KPnOJ6swsHbIgJMco4LDQwPJq8mLuPqMRZuelmngxFPFqVwg0gnHdjZp4YrGxKC7Gz3P1yo1O3GqqsvDSpaPXNjlTHTsto6eFVqutUTdctQfe1hFWQu23YIlVGfoqrTkVurnHv55RbFSlcsYbLxuz-mMNnVIVWJGhC4BslwSXzOLjbX1e6um8oj7gA12w7G317O3n9zLLDp8AZc7tfazZQvxudIXb0-MqTRWO78tw33_SCSVS2ARLE7KAc-P_5uW3hQA6Ig2rIVOzGvFP_4H2cIjej6BcvifOWoaYxrbQ41-jbUr1FdblTZTFIvIxmMqya6qF4r2J64lU415xDpNoL2zy6u4p8dUjOcMArrxsuIvIr__rZ0rSJay7GRsWRoqobd0faXILnUkt6jMswmr3ykJzCpBkD9ztNcNEhLFO2W9_8HZbPZAc3jWCGTBFIKdeJZkd34m3s6ygmBHI7A__iunblx4QAA0MqcxidFUTQamY29AQuYE0YWdfG3EknXlWslgPOCHgKQO7KoHoocB7uyG0px9Lkl2K4xZS2kByLk6s6LWu0dGGqDJnws3_dbSBpEqkwPy6cBhVGXk3Ow4cMyahQNBfsCmnf57MzqjHnt4ICbYKUGYTGPusiEU__QcrUsZ1NnBu9L5UlORmdbyggreii2hMim_kTLrsXr2em7TGf2lzo2E3ldflxzCKRKnpQDb5QbjIm0c0aknD-kuRSGwm9mXnD3uGqFx3s5QQ7y8GOUi2BIjJ-wBJoTwMWHKIEBc8ngcuMaL9GU8zVkbhi98_FPrm2ve2urQ0hC4Hk2jV0AqowJvivN9ZChDlcclKAt0kTB6S8mqxpJS3uG2w4cfSHqmUv0MeXYv9xUA06PoUS9i_eAe0TTYFvu-zFIeJP5E4v_kzPo7pSEt2TpruRmc6d_dhv-CP6mMeTy9WKNfBu1dHhLsfgGd0NU-0Dk-ITOpo1M7T4TzffZzQra6CWvuBKOrtkjVwd5sOAIUFChn6C6bZGBCt4d7cSrZK-4Mn5pk95OtYMeP0gA=="
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "invocation_events": [
+              {
+                "author": "coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-47671e6b-85b3-4569-9d38-c2947d56dc39",
+                        "args": {
+                          "theme": "volcanoes"
+                        },
+                        "name": "start_from_theme"
+                      },
+                      "thought_signature": "CpwCARFNMg_YsqaZfoT3C8lwcNYo7Bc2EPnI7DE3LdV9MNTwpw1EeP3-gyPmq7DTewIHPdZqM1vVbCnfYvpgTvJDi8Rxv4ySOtMPeSSnQ2FL7vbaDXmrmXU-3sYq6SDKFo9AkM1wQ1nu9FLhRQHNHqeZjJ-lzEfVY8t-pv-3jW2_Rs083P_CEnOiBQlqhv5mxTRrHx4MkHzIwAEL69h1XMaxFGmdJ_vQuvkC8oAi2ScX5cHQuq6e_N_YYtyJNRJM0lcAE-8kWwdfrB0gXjI_5SUfMDyl7c64RUx933E9TCrCj_RRn0jHyKEqu5MMTM2aYlUKAi_6xezUu_6oMu0RYY2uM6gf2NfitDAwo9T-89Q-LEbZ3D9CeIGurCROkyY="
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-47671e6b-85b3-4569-9d38-c2947d56dc39",
+                        "name": "start_from_theme",
+                        "response": {
+                          "route": "theme_selection",
+                          "theme": "volcanoes"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "theme_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-a86e4c14-5ccf-4018-8f2a-81723e01e6b6",
+                        "args": {
+                          "questions": [
+                            "How do volcanic eruptions shape the Earth's climate and atmosphere, both in the short and long term?",
+                            "What role have volcanoes played in the rise and fall of ancient civilizations and human migration patterns?",
+                            "What are the cutting-edge technologies and scientific methods scientists are using to predict volcanic eruptions and minimize their hazards?"
+                          ]
+                        },
+                        "name": "propose_questions"
+                      },
+                      "thought_signature": "CsIIARFNMg_7ipoY78aT5sd8Air3hwx3Or7xFCQeQcoSnodlzGCq9NTVRwep9-9nJL_jyiI392n_h9sbTWJM22HSxNr3STd6oSvgv9vmlJzLzaVOCSIP_Rtss9Y1R5xG1TMXdD1Yfhb5TJxLQF_1G3igKN8MfuEEJWm4Hdn2D1RX9d255GbOKDFeukf62NcH8m86ppkUQT9Whm-prHSSaAKGP2vB7LMb5vH7eaBq2YFEdDvIPrnn4DiB_flqfWSJzcdO_h4lq36yhywuuqFlfE2HtzwBo8TynfTIoFZvkuKsCg3cp_bgy3dswnAQ2rf4yzdGbjt1Ro2L66ZdeWcT1w9GYrZmkaAVFY_SH4oFeNdmzysFp3ErPfmrx-pSx3fJneDIIeBGJ9sESZ_XjhXwyV1hAsdz7ahyltWyH566awAR7E1nDoGLU-NVZZtrt6iWlfJCX2hgDhZ71Lgd8b4zJilZZEwsyQDUla0drQaoSyVuW1YruRlQcb0bugdiF1dUKtMQpf_HaCNnCU_WmNd3zEBWbsuwph6fqIWyiqULV3PsGRvXW98Fu49-o6trRIlDnBbRDF9DQm5qLTL8iXqjce1_enO8GgNNPUafz6nxPDvPSzrOnASF0B5H9ciZSTVGE0UMaVRB4J8LdkF7l4oDGoOtir3AHvRdGJzTRCOZfJW3QfG16Gecgql0p03TT7JIse0h_crJeEZ4sBkkdcFCCLmkBKkTZFeh1zK1JcJTq6fEQFgaJohb7-UCXLBh-pOiKH6a-9RFinXhR9o_43hbToMI7F6EJCdNnWy6JJ1Nh4X6NrW3sx1YA1eVGeYwbYxTcRIA4wBnM0ALSi8vcFb2FaTplKBxTaXYYcl_g7AsTB-Julz25zbvqUDSByBQzR1xs16sT2ewFxjYi9_ESIWkbK1Kf8XAAcoyXGWBlHRZNPhkPQHL7hBXj_tRSfenAeRLBxwVUw8von2TFLn2SUGUlR6Zc6Bj-ng1u8RU6JEbXHff1UaT5BZ7el85G9kK1azcm0I4DxPKe58czEpeZNGjzpB9E60oe5o2p0dJFLyQ-NwtAdT1OmdpcnvcpjL9aI_Q4gxwMkEEfwpUY5ltcky81aPsnnrKXWk73ePXgoMplpD3EFgz2PCFWJVx8d3daCksbZWtujSx7oShj9e05_iK_cgRMHCgbK0Ba8BvWwSEVWz2iT72YceMvfdz92UFVBobQny-BvFFNCdgQfe9_6ywT7jLWiXml4YO7QeqtJeUd4SV-4zt_Aye14YIGkILZUPdadW1XDoBVoEioluPbKX-TaH0D15B0nxqWJUCRw7q80E6VQgEF9BQHho2_hOBsxQTqreK6yFbys-XVSM8RqjRZ02FblvjJEkVqLav9uhq-_Wi4hLKJwjcVPkXCEx_asjUMwcxsW13QRo7Z_4_S--c927sPBteBtVOBBMYkXS01ZUfvltq8w=="
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "theme_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-a86e4c14-5ccf-4018-8f2a-81723e01e6b6",
+                        "name": "propose_questions",
+                        "response": {
+                          "status": "awaiting_human_selection",
+                          "candidates": [
+                            "How do volcanic eruptions shape the Earth's climate and atmosphere, both in the short and long term?",
+                            "What role have volcanoes played in the rise and fall of ancient civilizations and human migration patterns?",
+                            "What are the cutting-edge technologies and scientific methods scientists are using to predict volcanic eruptions and minimize their hazards?"
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "theme_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-97a3272d-f8ab-444d-aaac-1b7a39e013b1",
+                        "args": {
+                          "originalFunctionCall": {
+                            "id": "adk-a86e4c14-5ccf-4018-8f2a-81723e01e6b6",
+                            "args": {
+                              "questions": [
+                                "How do volcanic eruptions shape the Earth's climate and atmosphere, both in the short and long term?",
+                                "What role have volcanoes played in the rise and fall of ancient civilizations and human migration patterns?",
+                                "What are the cutting-edge technologies and scientific methods scientists are using to predict volcanic eruptions and minimize their hazards?"
+                              ]
+                            },
+                            "name": "propose_questions"
+                          },
+                          "toolConfirmation": {
+                            "hint": "Choose one of these questions, or edit/replace it, to write about. Reply with a payload like {\"selected_index\": 0} or {\"edited\": \"your question\"}.",
+                            "confirmed": false,
+                            "payload": {
+                              "candidates": [
+                                "How do volcanic eruptions shape the Earth's climate and atmosphere, both in the short and long term?",
+                                "What role have volcanoes played in the rise and fall of ancient civilizations and human migration patterns?",
+                                "What are the cutting-edge technologies and scientific methods scientists are using to predict volcanic eruptions and minimize their hazards?"
+                              ],
+                              "selected_index": 0
+                            }
+                          }
+                        },
+                        "name": "adk_request_confirmation"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "theme_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-a86e4c14-5ccf-4018-8f2a-81723e01e6b6",
+                        "name": "propose_questions",
+                        "response": {
+                          "selected_question": "How do volcanic eruptions shape the Earth's climate and atmosphere, both in the short and long term?"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "writer_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Volcanic eruptions are dramatic reminders of Earth's internal power, but their reach extends far beyond the immediate blast, profoundly influencing our planet's climate and atmosphere. In the short term, massive eruptions can unleash vast quantities of ash and aerosols into the stratosphere. These tiny particles act like a global sunshade, reflecting sunlight back into space and causing a temporary cooling effect, sometimes lasting for several years. This atmospheric veil can even lead to vibrant sunsets and sunrises due to the scattering of light.\n\nOver geological timescales, however, volcanoes play a different, equally crucial role. Continuous volcanic activity, particularly from large igneous provinces, releases significant amounts of greenhouse gases like carbon dioxide. While individual eruptions might not drastically alter long-term CO2 levels, sustained volcanism over millions of years can warm the planet, contributing to periods of intense global heating. This slow, steady release of gases helps regulate Earth's climate over geological epochs, balancing other processes that remove CO2 from the atmosphere and highlighting the deep connection between our dynamic planet and its ever-changing climate.",
+                      "thought_signature": "CrACARFNMg-lnhg_TM3HZOtmcPd9VUS0ZH_rhCk2r4RXUWlm7OvsajJCHC6dkxwPdAR2VyRYM33v3NoK3uPvoXNMQb1t3F1pCQ2C7Gn1ceZstqhR2-U5lqt1VB1DGyrtZHdVbL6Cc0KyBZLUwSknThHqLG2hyqMbZXSZLETvTcGQ085vkj5nfyXjnJfFj64h_mLg5T_Dhe0LpKw8P4BJXADL3sj1vGJHj8KvwdCNkEbM0DPS39LT_pcMTlAZlwG0Aulmb6NldrAgVPhN4joaXYW6xXsUU2RaQ4eSk211MFM-ObB5-MLgfsSlg1cV9Yi5Cql-2VSHXG72s21WrljI365k0nUGSye12dBxaXl_iG7_mYWbDlkXA5ySVWrdU715yKuejAE2g7F5kw0RK7iTQHFiug=="
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "critic_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "VERDICT: revise\nCATEGORY: stylistic\nFIXES:\n1. Break down the sentence \"While individual eruptions might not drastically alter long-term CO2 levels, sustained volcanism over millions of years can warm the planet, contributing to periods of intense global heating.\" into two shorter, more digestible sentences to improve readability and adhere to sentence length guidelines.\n2. Revise and split the sentence \"This slow, steady release of gases helps regulate Earth's climate over geological epochs, balancing other processes that remove CO2 from the atmosphere and highlighting the deep connection between our dynamic planet and its ever-changing climate.\" into two distinct sentences, ensuring each is under the 25-word ceiling for better flow.\n3. Introduce an em dash and slightly expand on the short-term cooling effect (e.g., by mentioning a specific eruption like Mount Pinatubo) to add detail, improve engagement, and bring the total word count within the target range of 180-220 words.\n4. Slightly expand the introductory sentence of the second paragraph (\"Over geological timescales...\") to further contribute to the target word count."
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          },
+          "creation_timestamp": 1785343239.004735
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "user",
+        "state": {
+          "theme": "",
+          "draft": ""
+        }
+      },
+      "creation_timestamp": 1785343263.168021
+    }
+  ],
+  "creation_timestamp": 1785343257.737298
+}

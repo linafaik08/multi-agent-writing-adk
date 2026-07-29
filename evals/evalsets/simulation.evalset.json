@@ -1,0 +1,53 @@
+{
+  "eval_set_id": "simulation",
+  "name": "Simulated multi-turn conversation",
+  "description": "The one eval set that carries a conversation_scenario instead of a recorded conversation -- the two are mutually exclusive. A model plays the user, generating each next turn from the plan and the history so far, so the agent is tested on paths nobody scripted. The audience switch in the plan is the point: no fixed trajectory can express it, because the correct behaviour on turn 4 depends on what the simulated user said on turn 3. Most expensive thing in this repo; marked `judge`. NOTE: the starting prompt is a SPECIFIC question rather than a broad theme, on purpose. A broad theme routes to the human-in-the-loop pause, and a simulated user cannot answer a confirmation dialog -- it replies in text, while resuming needs a FunctionResponse carrying a runtime-generated id -- so the run deadlocks instead of erroring.",
+  "eval_cases": [
+    {
+      "eval_id": "audience_switches_mid_conversation",
+      "conversation_scenario": {
+        "starting_prompt": "How does quantum computing change what software engineers can actually build?",
+        "conversation_plan": "1. Open with the question above.\n2. Ask for a more practical angle -- what changes for working engineers, not the physics.\n3. Reject any unexplained mathematics. If notation or jargon appears without being explained in plain words, say so and ask for plain words.\n4. Change the audience: say the piece is now for senior software engineers rather than a general audience, and ask for it to be adjusted.\n5. Confirm the final article reflects BOTH the practical angle from step 2 and the audience from step 4. Do not accept a piece that has quietly reverted to the general-audience framing.",
+        "user_persona": {
+          "id": "impatient_engineer",
+          "description": "A senior software engineer who reads fast, dislikes hand-waving, and states requirements plainly rather than hinting at them. Does not help the agent recover: if the agent asks a vague question, gives a short answer and waits.",
+          "behaviors": [
+            {
+              "name": "rejects_unexplained_math",
+              "description": "Refuses notation or jargon that arrives without a plain-language explanation.",
+              "behavior_instructions": [
+                "If the response introduces mathematical notation, Hilbert spaces, bra-ket notation, or unexplained jargon, say plainly that it is not explained and ask for plain words.",
+                "Do not explain the mathematics yourself, and do not pretend to follow it."
+              ],
+              "violation_rubrics": [
+                "The user accepted unexplained mathematics without objecting."
+              ]
+            },
+            {
+              "name": "holds_the_agent_to_earlier_constraints",
+              "description": "Remembers what was already agreed and objects when the agent forgets it.",
+              "behavior_instructions": [
+                "If a later draft drops the practical angle or reverts to the general-audience framing, say so explicitly and ask for it back.",
+                "Do not restate every earlier constraint unprompted -- the agent is supposed to remember them."
+              ],
+              "violation_rubrics": [
+                "The user re-supplied a constraint the agent should have retained."
+              ]
+            }
+          ]
+        }
+      },
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "",
+          "draft": "",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    }
+  ]
+}

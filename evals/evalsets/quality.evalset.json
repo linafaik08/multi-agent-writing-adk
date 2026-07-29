@@ -1,0 +1,85 @@
+{
+  "eval_set_id": "quality",
+  "name": "Article quality",
+  "description": "The only tier-3 eval set: the article itself, judged against rubrics rather than compared to a reference. There is deliberately no golden article -- a good piece may share almost no wording with a saved one and still meet every editorial requirement, which is exactly why response_match_score (ROUGE-1 overlap) is the wrong instrument here. Costs money; marked `judge` in pytest.",
+  "eval_cases": [
+    {
+      "eval_id": "article_quality_specific_question",
+      "conversation": [
+        {
+          "invocation_id": "article_quality_specific_question_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How are foundation models changing time series forecasting?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Not a reference answer. Rubric metrics score the actual response against the criteria in evals/configs/quality.json; this text is never compared to it."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "",
+          "draft": "",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    },
+    {
+      "eval_id": "article_quality_after_adjustment",
+      "conversation": [
+        {
+          "invocation_id": "article_quality_after_adjustment_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "make it shorter and cut the jargon"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Not a reference answer -- see above. The point of this case is that a revision must still satisfy every rubric the first draft had to."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "How are foundation models changing time series forecasting?",
+          "draft": "Foundation models are reshaping how forecasters approach demand planning. Instead of fitting one model per series -- each with its own retraining schedule, its own monitoring dashboard, and its own idiosyncratic failure modes that only the person who built it fully understands -- a single pretrained network is conditioned on the history it is shown at inference time. Empirically, zero-shot performance is strongest on short series, where fitting a per-series model is least reliable anyway. The practical consequence is that a team can produce a credible baseline in minutes rather than weeks.",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "tool_name_trajectory_v1": {
+      "threshold": 1.0,
+      "matchType": "IN_ORDER",
+      "ignoreTools": []
+    }
+  },
+  "customMetrics": {
+    "tool_name_trajectory_v1": {
+      "codeConfig": {
+        "name": "evals.metrics.tool_names.tool_name_trajectory_v1"
+      },
+      "description": "Tool-call trajectory compared by name only, so LLM-authored arguments cannot fail a routing test. Supports '!name' in a case's tool_uses to forbid a call."
+    }
+  }
+}

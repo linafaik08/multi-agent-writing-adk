@@ -11,6 +11,16 @@ dependencies = [
     "ddgs>=6.0.0",
 ]
 
+[project.optional-dependencies]
+# The evaluation stack. `adk eval` refuses to start without google-adk[eval]
+# (it pulls pandas/tabulate for the results table and rouge-score for
+# response_match_score). pytest drives the AgentEvaluator path.
+eval = [
+    "google-adk[eval]>=2.3.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
 [project.scripts]
 writing-pipeline = "run:cli"
 
@@ -21,8 +31,26 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["writing_pipeline"]
+packages = ["writing_pipeline", "evals", "evals.metrics"]
 py-modules = ["run"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "judge: uses an LLM judge -- slow, and it costs money",
+    "live: hits the real network (web search)",
+]
+# ADK's eval stack is marked experimental and warns on nearly every call. The
+# noise buries the results table, which is the thing you actually read.
+filterwarnings = [
+    "ignore:\\[EXPERIMENTAL\\].*:UserWarning",
+    "ignore:.*BaseAgentConfig is deprecated.*:DeprecationWarning",
+    "ignore:.*GOOGLE_GENAI_USE_VERTEXAI is deprecated.*:DeprecationWarning",
+    "ignore:.*Inheritance class AiohttpClientSession.*:DeprecationWarning",
+    "ignore:.*vertexai.*:UserWarning",
+    "ignore:.*agentplatform.*:UserWarning",
+]
 
 [build-system]
 requires = ["setuptools>=68"]

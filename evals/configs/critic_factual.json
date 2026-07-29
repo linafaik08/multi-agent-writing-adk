@@ -1,0 +1,16 @@
+{
+  "criteria": {
+    "verdict_parseable_v1": {
+      "threshold": 1.0,
+      "expectCategory": "factual"
+    }
+  },
+  "customMetrics": {
+    "verdict_parseable_v1": {
+      "codeConfig": {
+        "name": "evals.metrics.verdict.verdict_parseable_v1"
+      },
+      "description": "As configs/critic.json, but also requires the dominant weakness to be categorised 'factual' -- the branch selector that decides whether a research pass runs at all."
+    }
+  }
+}

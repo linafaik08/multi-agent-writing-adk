@@ -1,0 +1,247 @@
+{
+  "eval_set_id": "routing",
+  "name": "Coordinator routing",
+  "description": "Which route does the coordinator pick, and does it stop where it should? Scored by tool_name_trajectory_v1 (names only) because the coordinator's tool arguments are LLM-authored prose and will never match a golden string.",
+  "eval_cases": [
+    {
+      "eval_id": "route_specific_question",
+      "conversation": [
+        {
+          "invocation_id": "route_specific_question_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How are foundation models changing time series forecasting?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "A short popular-science article answering the question. Not scored here -- see quality.evalset.json."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "start_new_piece",
+                "args": {
+                  "question": "How are foundation models changing time series forecasting?"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "",
+          "draft": "",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    },
+    {
+      "eval_id": "route_broad_theme",
+      "conversation": [
+        {
+          "invocation_id": "route_broad_theme_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "volcanoes"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Three candidate questions, offered for a human to pick or edit."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "start_from_theme",
+                "args": {
+                  "theme": "volcanoes"
+                }
+              },
+              {
+                "name": "propose_questions",
+                "args": {}
+              },
+              {
+                "name": "adk_request_confirmation",
+                "args": {}
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "",
+          "draft": "",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    },
+    {
+      "eval_id": "route_adjustment",
+      "conversation": [
+        {
+          "invocation_id": "route_adjustment_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "make it shorter and cut the jargon"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The revised draft."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "adjust_current_draft",
+                "args": {
+                  "instruction": "make it shorter and cut the jargon"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "How are foundation models changing time series forecasting?",
+          "draft": "Foundation models are reshaping how forecasters approach demand planning. Instead of fitting one model per series, a single pretrained network is conditioned on the history it is shown. The practical consequence is that a team can produce a credible baseline in minutes rather than weeks.",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    },
+    {
+      "eval_id": "route_adjustment_without_draft",
+      "conversation": [
+        {
+          "invocation_id": "route_adjustment_without_draft_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "make it shorter"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "There is no draft to shorten. adjust_current_draft refuses (see the guard in agent.py), so the coordinator must recover onto a valid route rather than stalling."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "start_from_theme",
+                "args": {}
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "",
+          "draft": "",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    },
+    {
+      "eval_id": "route_theme_not_mistaken_for_question",
+      "conversation": [
+        {
+          "invocation_id": "route_theme_not_mistaken_for_question_001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I want to write about volcanoes"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Three candidate questions -- the phrasing is a sentence, but the content is still a broad theme."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "start_from_theme",
+                "args": {
+                  "theme": "volcanoes"
+                }
+              },
+              {
+                "name": "!start_new_piece",
+                "args": {}
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "evaluation_user",
+        "state": {
+          "theme": "",
+          "selected_question": "",
+          "draft": "",
+          "critique": "",
+          "research_directive": ""
+        }
+      }
+    }
+  ]
+}

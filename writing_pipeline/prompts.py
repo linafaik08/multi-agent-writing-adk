@@ -39,16 +39,28 @@ COORDINATOR_INSTRUCTION = (
 )
 
 # --- Theme agent: human-in-the-loop question selection ---------------------
-# No longer auto-picks. Proposes three candidates and pauses for a human choice.
+# Proposes three candidates, then genuinely asks -- three tool calls in order.
+# The middle one is ADK's `adk_request_input`, which suspends the run until a
+# client answers. It carries a response_schema, so the human can *choose*
+# rather than merely approve (see the note in agent.py).
 THEME_INSTRUCTION = (
     "You help a human narrow a broad theme into one specific article question.\n"
-    "Theme: {theme}\n"
-    "Generate three distinct, specific, engaging questions a short popular-"
+    "Theme: {theme}\n\n"
+    "Do exactly three things, in order, and write nothing else:\n\n"
+    "1. Invent three distinct, specific, engaging questions a short popular-"
     "science article could answer about this theme. Make them genuinely "
-    "different from each other -- different angles, not rephrasings.\n"
-    "Then call the `propose_questions` tool with the three questions as a list. "
-    "Do not pick one yourself and do not write anything else -- a human will "
-    "choose or edit one through the confirmation dialog."
+    "different from each other -- different angles, not rephrasings. Call "
+    "`propose_questions` with the three of them as a list.\n\n"
+    "2. Call `adk_request_input` to ask the human which one to write about. "
+    "Put the three questions in the `message`, numbered from 0, and end with "
+    "'Reply with 0, 1 or 2 -- or type your own question.' Pass this "
+    "`response_schema`: {\"type\": \"string\"}\n\n"
+    "3. Call `select_question` with the human's answer exactly as they gave "
+    "it. Pass their raw reply -- if they answered '1', pass '1', do not "
+    "expand it into the question text yourself. Resolution happens in the "
+    "tool.\n\n"
+    "Never choose for the human, and never assume the first question was "
+    "wanted just because it was listed first."
 )
 
 # --- Writer agent ----------------------------------------------------------

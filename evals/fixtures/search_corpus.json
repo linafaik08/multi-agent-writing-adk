@@ -1,0 +1,58 @@
+{
+  "_comment": "Canned web-search results, served in place of the live backend so evals are deterministic, free and offline. Keys are matched case-insensitively as substrings of the query; '_default' is the fallback. Run pytest with --live-search to bypass this entirely.",
+  "forecasting": [
+    {
+      "title": "Chronos: Learning the Language of Time Series",
+      "snippet": "Chronos tokenises time series values and trains a T5-family model on a large corpus of real and synthetic series. On held-out benchmarks it is competitive with task-specific models without any per-series training.",
+      "url": "https://arxiv.org/abs/2403.07815"
+    },
+    {
+      "title": "TimeGPT and the case for pretrained forecasters",
+      "snippet": "Zero-shot forecasters are pretrained once and conditioned on the history supplied at inference. Reported gains are largest on short series where fitting a per-series model is unreliable.",
+      "url": "https://arxiv.org/abs/2310.03589"
+    },
+    {
+      "title": "The M4 Competition: results and conclusions",
+      "snippet": "The M4 competition evaluated 100,000 series. Hybrid statistical-and-ML methods outperformed pure ML entries, and simple statistical baselines such as ARIMA and ETS remained hard to beat on many series.",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0169207019301128"
+    }
+  ],
+  "foundation model": [
+    {
+      "title": "On the Opportunities and Risks of Foundation Models",
+      "snippet": "A foundation model is trained on broad data at scale and adapted to a wide range of downstream tasks. The report introduces the term and surveys capabilities alongside risks.",
+      "url": "https://arxiv.org/abs/2108.07258"
+    },
+    {
+      "title": "Scaling laws for neural language models",
+      "snippet": "Model performance improves as a power law with model size, dataset size and compute, over several orders of magnitude.",
+      "url": "https://arxiv.org/abs/2001.08361"
+    }
+  ],
+  "volcano": [
+    {
+      "title": "Volcanic winter after the Tambora eruption",
+      "snippet": "The 1815 eruption of Mount Tambora injected sulphate aerosols into the stratosphere and is associated with the 'year without a summer' in 1816, with measurable cooling across the northern hemisphere.",
+      "url": "https://www.usgs.gov/programs/VHP"
+    },
+    {
+      "title": "Life at hydrothermal vents",
+      "snippet": "Chemosynthetic communities near volcanic vents derive energy from hydrogen sulfide rather than sunlight, supporting tube worms and vent crabs at depths beyond the reach of photosynthesis.",
+      "url": "https://oceanexplorer.noaa.gov/"
+    }
+  ],
+  "mrna": [
+    {
+      "title": "How mRNA vaccines work",
+      "snippet": "mRNA vaccines deliver instructions for a viral antigen in a lipid nanoparticle. Host cells translate the message, display the antigen, and the immune system builds a response without exposure to the live pathogen.",
+      "url": "https://www.cdc.gov/vaccines/"
+    }
+  ],
+  "_default": [
+    {
+      "title": "No specific source found",
+      "snippet": "The canned research corpus has no entry matching this query. The research agent is instructed to admit when it found nothing rather than invent a source, so this path exercises that behaviour.",
+      "url": "https://example.invalid/no-result"
+    }
+  ]
+}
