@@ -27,7 +27,7 @@ An `EvalSet` is a collection of scenarios that belong together. For this pipelin
 ```
 routing (5 cases)
 ├── specific question   → straight to refinement
-├── broad theme         → theme agent, human picks
+├── broad theme         → theme agent, human chooses
 ├── adjustment          → revise the existing draft
 ├── adjustment, no draft→ must NOT revise anything
 └── sentence-shaped theme → still a theme, not a question
@@ -77,7 +77,7 @@ Here is `route_broad_theme`, the case for a user typing a vague theme:
             "tool_uses": [
               { "name": "start_from_theme", "args": { "theme": "volcanoes" } },
               { "name": "propose_questions", "args": {} },
-              { "name": "adk_request_confirmation", "args": {} }
+              { "name": "adk_request_input", "args": {} }
             ],
             "intermediate_responses": []
           }
@@ -94,8 +94,8 @@ Here is `route_broad_theme`, the case for a user typing a vague theme:
 ```
 
 That trajectory is not invented — it is what the pipeline actually emits for the input
-`"volcanoes"`, read off a real run. The run **stops** at `adk_request_confirmation`, because that is
-where the theme agent pauses for a human. The pause is the assertion.
+`"volcanoes"`, read off a real run. The run **stops** at `adk_request_input`, because that is where
+the theme agent suspends and waits for a person to choose. The pause is the assertion.
 
 Two schema rules that cost time to learn the hard way:
 
@@ -485,6 +485,119 @@ The `NaN` row is not a gap in the data — `route_broad_theme` stops at the huma
 enters the refinement loop, so it has no iterations to report. The other two show convergence
 behaviour tracked across runs, from data the harness collected as a side effect.
 
+---
+
+### 2.4 Running this in CI
+
+An eval suite nobody runs is documentation. But an eval suite wired naively into CI is worse than
+none, because it teaches the team to ignore a red build.
+
+The split follows straight from the tiers in 2.1: **tier 1 gates, tier 3 reports.** Deterministic
+trajectory checks either pass or catch a real regression. Judge scores move between runs on
+identical code — this repo has watched the same simulation case score 0.333, then 0.667, then pass.
+Put that on the merge path and within a fortnight everyone is clicking "re-run failed jobs" without
+reading the output.
+
+So: three jobs, with sharply different jobs to do.
+
+#### Job 1 — free, and it runs first
+
+```yaml
+unit:
+  name: unit (free, no model)
+  steps:
+    - run: uv sync --extra eval
+    - name: Deterministic logic
+      run: uv run pytest tests/test_unit_parsing.py tests/test_routing_guard.py
+                          tests/test_theme_selection.py tests/test_custom_metrics.py -q
+    - name: Conformance replay
+      run: uv run adk test writing_pipeline
+```
+
+No model, no network, no API key, seconds to run. It covers the verdict parser, the style
+measurements, the routing guard, the question-selection resolution, and the custom metrics
+themselves — plus conformance replay, which diffs a recorded event stream against a **mocked** model
+and so costs nothing.
+
+Putting it first is deliberate: if the regex that drives the whole refinement loop is broken, you
+want to know before spending money finding out.
+
+#### Job 2 — the gate
+
+```yaml
+evals-fast:
+  name: evals (tier 1, gating)
+  needs: unit
+  if: github.event_name != 'schedule'
+  steps:
+    - name: Routing and sub-agent evals
+      env: { GOOGLE_API_KEY: "${{ secrets.GOOGLE_API_KEY }}" }
+      run: uv run pytest tests/ -m "not judge and not live" -q
+
+    - name: CLI smoke test
+      run: |
+        uv run adk eval writing_pipeline \
+          evals/evalsets/routing.evalset.json:route_broad_theme \
+          --config_file_path evals/configs/fast.json --print_detailed_results
+```
+
+The marker expression is the whole design. `-m "not judge and not live"` selects trajectory and
+custom-metric cases, excludes anything that calls a judge, and excludes anything that touches the
+network — search is stubbed from the canned corpus, so runs are reproducible. Cents, and a few
+minutes.
+
+The second step exists for a different reason: it runs the exact command this article tells you to
+type. Documentation rots silently; a CI job that runs the documented command turns a stale README
+into a failing build.
+
+#### Job 3 — the dashboard
+
+```yaml
+evals-judge:
+  name: evals (tier 3, reporting)
+  if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+  steps:
+    - name: Rubric, hallucination and simulation evals
+      id: judge
+      continue-on-error: true          # <- deliberate
+      run: uv run pytest tests/ -m judge --live-search --num-runs=3 -q | tee judge-results.txt
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: eval-history-${{ github.run_number }}
+        path: |
+          judge-results.txt
+          writing_pipeline/.adk/eval_history/
+```
+
+Three things worth pointing at.
+
+**`continue-on-error: true` is the point, not a shortcut.** This job reports; it does not block. It
+emits a warning annotation when scores regress and lets the merge through.
+
+**`--num-runs=3`** buys some averaging, because a single judged run is one sample of a distribution.
+Recall what it actually does: it compares the *mean* across runs and invocations to the threshold —
+it smooths, it does not require 3-of-3.
+
+**The artifact upload is not an afterthought.** `.adk/eval_history/*.evalset_result.json` carries
+the entire final session, which is the only place `iterations`, `converged_early` and `style_report`
+survive — no metric reports them. Keeping the history is what lets you chart convergence over weeks
+instead of staring at one number.
+
+#### What this does not cover
+
+Worth saying plainly, because CI creates a feeling of safety proportional to how green it is.
+
+The suite would not have caught the bug that mattered most in this project. The
+human-in-the-loop step proposed three questions and let a human approve one — and a human in the
+browser had no way to choose the *second*. Every trajectory was correct, every state assertion
+passed, the article came out fine. It was visible only by opening the UI and trying to use it.
+
+> Green CI means the behaviours you thought to describe still hold. It says nothing about the ones
+> you never thought to describe.
+
+---
+
 > Five fixed cases now protect every routing branch and the research gate. What they cannot protect
 > is the conversation that goes somewhere none of them anticipated.
 
@@ -810,7 +923,7 @@ observability, centralized experiment management, or production-wide evaluation.
 
 ### What writing these evals actually found
 
-Four things, none of which was visible from reading the code.
+Five things, none of which was visible from reading the code.
 
 **1. The coordinator revised a draft that did not exist.** `COORDINATOR_INSTRUCTION` already said
 *"if there is no draft, never choose route 3"*. The model did it anyway, seeding a critique and
@@ -830,6 +943,22 @@ so a run can look green while measuring nothing.
 human-in-the-loop pause deadlocks rather than erroring. And a simulator budget set below the length
 of its own plan makes a working simulator look broken — visible only because the simulator is scored
 separately from the agent.
+
+**5. The human-in-the-loop step could not be used by a human.** The theme agent paused with
+`request_confirmation`, which is a *yes/no* primitive — its reply is `{"confirmed": bool}`. So
+`adk web` could only offer Confirm and Reject, and a person asked to pick one of three questions had
+no control that expressed "the second one". Confirming silently accepted the first.
+
+This is the one worth sitting with. **No eval in this repo could have caught it.** The trajectory
+was right, the state was right, the article came out fine, every test passed. It surfaced only by
+opening the browser and trying to use the feature — after it had been built, documented, and
+written about.
+
+The fix was to stop reaching for the wrong primitive. ADK's `request_input` carries a
+`response_schema`, which is what gives a client something to render a real choice with, and what
+makes "or write your own question" expressible at all. Resolution then happens in Python rather than
+in the model, so "1" reliably means the second question — and an empty answer now refuses instead of
+quietly defaulting to the first.
 
 Every one of them was a place the architecture had traded visibility for something else —
 agent-as-tool for isolation, direct `actions` for deterministic routing, a custom `BaseAgent` for a

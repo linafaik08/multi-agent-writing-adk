@@ -9,7 +9,7 @@ Three gaps, all of them real:
    are unreachable from any metric.
 
 2. **The human-in-the-loop resume.** An eval case can assert that the run
-   *pauses* -- ``adk_request_confirmation`` appears in the trajectory, and
+   *pauses* -- ``adk_request_input`` appears in the trajectory, and
    ``route_broad_theme`` asserts exactly that. It cannot assert what happens
    *after* the human answers: resuming needs a ``FunctionResponse`` carrying an
    id that is generated at runtime, and a static conversation has no way to

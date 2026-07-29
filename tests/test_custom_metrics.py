@@ -109,8 +109,8 @@ def test_forbidden_only_expectation():
 
 
 def test_ignore_tools_drops_calls_before_comparing():
-    metric = _metric("tool_name_trajectory_v1", ignoreTools=["adk_request_confirmation"])
-    actual = _invocation(["start_from_theme", "adk_request_confirmation"])
+    metric = _metric("tool_name_trajectory_v1", ignoreTools=["adk_request_input"])
+    actual = _invocation(["start_from_theme", "adk_request_input"])
     assert _score(tool_name_trajectory_v1, metric, actual, _invocation(["start_from_theme"])) == 1.0
 
 

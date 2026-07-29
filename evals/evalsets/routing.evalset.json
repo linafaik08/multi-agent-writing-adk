@@ -66,7 +66,7 @@
             "role": "model",
             "parts": [
               {
-                "text": "Three candidate questions, offered for a human to pick or edit."
+                "text": "Three candidate questions, and a genuine ask -- the run suspends on adk_request_input until a human answers."
               }
             ]
           },
@@ -83,7 +83,7 @@
                 "args": {}
               },
               {
-                "name": "adk_request_confirmation",
+                "name": "adk_request_input",
                 "args": {}
               }
             ],

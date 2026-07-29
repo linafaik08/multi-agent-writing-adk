@@ -21,7 +21,7 @@ plugins, and human-in-the-loop:
 App(root_agent = coordinator, plugins = [MetricsPlugin])         # plugin metrics
 │
 coordinator ── routes the request                               # dynamic delegation
-├── (broad theme)       → theme_agent → propose 3 Qs, human picks # human-in-the-loop
+├── (broad theme)       → theme_agent → propose 3 Qs, human chooses # human-in-the-loop
 ├── (specific question) → RefinementAgent (new piece)
 └── (adjustment)        → RefinementAgent (seed = instruction)    # revise existing draft
         │
@@ -36,8 +36,8 @@ coordinator ── routes the request                               # dynamic de
 
 - **coordinator** — the front door. Owns no writing logic; routes the request to the right
   starting point via `transfer_to_agent`.
-- **theme agent** — turns a broad theme into one specific question by proposing three candidates
-  and pausing for a human to pick or edit one (a tool-confirmation dialog).
+- **theme agent** — turns a broad theme into one specific question by proposing three candidates,
+  then suspending on ADK's `request_input` until a human picks one by number or writes their own.
 - **writer agent** — drafts the article; on later passes rewrites against the critic's feedback,
   and grounds factual claims by calling the **research agent** as a tool — but only when the
   orchestrator asks it to.
@@ -51,7 +51,7 @@ coordinator ── routes the request                               # dynamic de
 | Critic-gated refinement | custom agent (`BaseAgent`) | `orchestration.py` |
 | Style detector | callbacks (`after_model_callback`) | `guardrails.py` |
 | Metrics plugin | plugins (`BasePlugin` on an `App`) | `plugins.py` |
-| Question selection | human-in-the-loop (tool confirmation) | `agent.py` |
+| Question selection | human-in-the-loop (`request_input` + schema) | `agent.py` |
 
 The pipeline is **model-agnostic**: every capability works identically on Gemini and Claude, and
 the swap is a pure config change (see below). On top of the pipeline, a runner **measures a real
@@ -118,7 +118,7 @@ uv run adk web
 
 Select `writing_pipeline` and run it from the browser. Enter a **broad theme** (e.g. "time series
 forecasting") to see the human-in-the-loop step: the theme agent proposes three questions and a
-**confirmation dialog** asks you to pick or edit one before the article is written.
+prompt asks which one to write about — answer `0`, `1` or `2`, or type your own question.
 
 > **Plugins do not run in `adk web`.** The metrics report is produced by a plugin, so
 > it appears under the CLI and the notebook, **not** the web UI. That's expected, not a bug — the

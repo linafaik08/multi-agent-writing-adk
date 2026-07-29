@@ -34,7 +34,7 @@ jobs:
           enable-cache: true
       - run: uv sync --extra eval
       - name: Deterministic logic
-        run: uv run pytest tests/test_unit_parsing.py tests/test_routing_guard.py -q
+        run: uv run pytest tests/test_unit_parsing.py tests/test_routing_guard.py tests/test_theme_selection.py tests/test_custom_metrics.py -q
 
       # Replays recorded sessions against a MOCKED model: exact, and free.
       # Catches an ADK upgrade or a prompt edit changing the shape of a run.

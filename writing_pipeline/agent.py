@@ -183,7 +183,7 @@ theme_agent = LlmAgent(
     model=MODEL,
     description=(
         "Turns a broad, vague theme into one specific article question by "
-        "proposing three candidates and letting a human pick or edit one. The "
+        "proposing three candidates and asking a human which to use. The "
         "destination for a broad field, not an already-specific question."
     ),
     instruction=prompts.THEME_INSTRUCTION,
