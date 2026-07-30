@@ -2,17 +2,18 @@
 **A Practical Series on Designing Agents, Tools, and Orchestration with the Agent Development Kit**
 
 - Author: [Lina Faik](https://www.linkedin.com/in/lina-faik/)
-- Series: published on [The AI Practitioner](https://aipractitioner.substack.com/)
+- Series: the full series is published on [The AI Practitioner](https://aipractitioner.substack.com/)
 - Creation date: June 2026
 - Last update: July 2026
 
 ## Objective
 
-This repo builds a **self-improving writing pipeline** on Google's
-[Agent Development Kit (ADK)](https://google.github.io/adk-docs/): agents collaborate to write a
-short popular-science article and improve it through rounds of critique. It then **evaluates that
-pipeline** with ADK's evaluation stack — eval sets, custom metrics, LLM judges and a simulated
-user — so the behaviour the architecture claims is actually asserted.
+This repo is the runnable companion to the **Multi-Agent Systems with Google ADK** series on
+[The AI Practitioner](https://aipractitioner.substack.com/). It builds a **self-improving writing
+pipeline** on Google's [Agent Development Kit (ADK)](https://google.github.io/adk-docs/): agents
+collaborate to write a short popular-science article and improve it through rounds of critique. It
+then **evaluates that pipeline** with ADK's evaluation stack — eval sets, custom metrics, LLM
+judges and a simulated user — so the behaviour the architecture claims is actually asserted.
 
 The core is still the `writer ↔ critic` loop. Around it, six features each demonstrate a distinct
 advanced ADK concept — dynamic delegation, agent-as-tool, custom orchestration, callbacks,
