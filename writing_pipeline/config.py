@@ -1,6 +1,6 @@
 """Central place for every runtime knob.
 
-The point of this module is the article's "model-agnostic" claim: swapping the
+The point of this module is the pipeline's "model-agnostic" claim: swapping the
 model the agents run on is a one-line config change here (or a single env var),
 with no edit to ``agent.py``. ``MODEL`` is what the agents receive; ``MODEL_NAME``
 is the plain string used for the pricing lookup in ``metrics.py``.

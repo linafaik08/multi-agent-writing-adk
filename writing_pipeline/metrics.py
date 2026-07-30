@@ -1,4 +1,4 @@
-"""Collect the numbers the article asks for from a real run.
+"""Collect the four headline numbers from a real run.
 
 This module is the *accumulator*. In the extended pipeline it is fed by
 ``MetricsPlugin`` rather than by a hand-rolled loop in the runner:
@@ -116,7 +116,7 @@ class RunMetrics:
     # --- reporting -------------------------------------------------------
 
     def report(self) -> str:
-        """A markdown block whose lines mirror the article's blanks."""
+        """A markdown block, one line per headline number."""
         cost = (
             f"${self.cost_usd:.4f}"
             if self.cost_usd is not None

@@ -2,16 +2,17 @@
 **A Practical Series on Designing Agents, Tools, and Orchestration with the Agent Development Kit**
 
 - Author: [Lina Faik](https://www.linkedin.com/in/lina-faik/)
-- Articles: the full series is published on [The AI Practitioner](https://aipractitioner.substack.com/)
+- Series: published on [The AI Practitioner](https://aipractitioner.substack.com/)
 - Creation date: June 2026
 - Last update: July 2026
 
 ## Objective
 
-This repo is the runnable companion to the article (find it and the rest of the series on
-[The AI Practitioner](https://aipractitioner.substack.com/)). It builds a **self-improving writing
-pipeline** on Google's [Agent Development Kit (ADK)](https://google.github.io/adk-docs/): agents
-collaborate to write a short popular-science article and improve it through rounds of critique.
+This repo builds a **self-improving writing pipeline** on Google's
+[Agent Development Kit (ADK)](https://google.github.io/adk-docs/): agents collaborate to write a
+short popular-science article and improve it through rounds of critique. It then **evaluates that
+pipeline** with ADK's evaluation stack — eval sets, custom metrics, LLM judges and a simulated
+user — so the behaviour the architecture claims is actually asserted.
 
 The core is still the `writer ↔ critic` loop. Around it, six features each demonstrate a distinct
 advanced ADK concept — dynamic delegation, agent-as-tool, custom orchestration, callbacks,
@@ -57,6 +58,10 @@ The pipeline is **model-agnostic**: every capability works identically on Gemini
 the swap is a pure config change (see below). On top of the pipeline, a runner **measures a real
 run** — iterations to convergence, total tokens, cost, and first-vs-final draft length — now
 collected by the metrics plugin.
+
+Around both sits an **evaluation suite** ([`evals/`](evals/), [`tests/`](tests/)): 12 eval cases
+across four eval sets, three custom metrics, and a pytest harness split into a cheap deterministic
+gate and a judge-backed dashboard. See [Evaluating the pipeline](#evaluating-the-pipeline).
 
 ## Prerequisites
 
@@ -133,6 +138,29 @@ refuses to start without it:
 uv sync --extra eval
 ```
 
+### What is evaluated
+
+| Eval set | Cases | Asserts | Tier |
+| --- | --- | --- | --- |
+| `routing` | 5 | The coordinator picks the right entry point, and does **not** over-reach into writing | 1 |
+| `refinement` | 4 | Research fires only on a *factual* verdict; the critic's verdict stays parseable | 1 |
+| `quality` | 2 | The article meets five editorial rubrics and invents nothing | 3 |
+| `simulation` | 1 | A model-played user holds the agent to constraints set turns earlier | 3 |
+
+Three **custom metrics** carry the deterministic tier, each in [`evals/metrics/`](evals/metrics/):
+
+- `tool_name_trajectory_v1` — compares tool **names only**, so LLM-authored arguments cannot fail a
+  routing test. Supports `!name` in a case to assert a call must *not* happen.
+- `verdict_parseable_v1` — imports the production `parse_verdict`, and scores 0 whenever the parser
+  would silently fall through to its tolerant default.
+- `style_guardrail_v1` — re-runs `measure_style`, the same function the writer's callback uses.
+
+> **Three tiers, and this repo deliberately skips the middle one.** Routing is checked with
+> deterministic trajectory metrics; the article is judged against rubrics. Nothing uses
+> `response_match_score`, because it is ROUGE-1 overlap against a reference answer and there is no
+> such thing as *the* correct article. **Gate on the deterministic tier only** — judge metrics flap,
+> and a gate that flaps is a gate people learn to ignore.
+
 ### Notebook (recommended)
 
 ```bash
@@ -151,6 +179,12 @@ uv run pytest tests/ -m judge                      # the dashboard: dollars, min
 uv run adk test writing_pipeline                   # conformance replay: free, mocked model
 ```
 
+The split is the point. The first command is what CI gates on — deterministic, fast, and it does
+not flap. The second is a dashboard: rubric scores and the simulated conversation, read as
+measurements rather than pass/fail. Four tests are non-strict `xfail` on purpose, each pinning a
+**measured gap** rather than a harness bug; they are listed in
+[evals/README.md](evals/README.md#known-failing-on-purpose).
+
 ### The CLI
 
 ```bash
@@ -164,18 +198,28 @@ Results land in `writing_pipeline/.adk/eval_history/`, and carry the **whole fin
 which is how `iterations`, `converged_early` and `style_report` are recoverable even though no
 metric can see them.
 
-> **Three tiers, and this repo deliberately skips the middle one.** Routing is checked with
-> deterministic trajectory metrics; the article is judged against rubrics. Nothing uses
-> `response_match_score`, because it is ROUGE-1 overlap against a reference answer and there is no
-> such thing as *the* correct article. **Gate on the deterministic tier only** — judge metrics flap,
-> and a gate that flaps is a gate people learn to ignore.
+> **`adk eval` registers custom metrics; `AgentEvaluator` does not.** Anything driving the harness
+> from Python must call `evals.loading.register_custom_metrics()` first, or a config naming a custom
+> metric dies with `NotFoundError`. `tests/conftest.py` does it in an autouse fixture.
 
-Writing these evals found five real things — a route that fired without a draft, a pipeline that
-answered with the critic's verdict instead of the article, five metrics that quietly need a GCP
-project, a simulated user that cannot answer a confirmation dialog, and a simulator budget set below
-the length of its own plan. The write-up is in
-**[ARTICLE_EVALUATION.md](ARTICLE_EVALUATION.md)**; **[evals/README.md](evals/README.md)** is the map
-and the commands.
+### What writing these evals found
+
+Five real defects, none of them hypothetical:
+
+- a route that fired without a draft — the coordinator revising something that did not exist;
+- a pipeline that answered with the **critic's verdict** instead of the article, because the loop's
+  last sub-agent was the critic (every final-response metric scored a flat 0.0);
+- five metrics that quietly need a GCP project, and report `NOT_EVALUATED` rather than erroring on
+  an AI Studio key;
+- a simulated user that cannot answer a confirmation dialog, so a human-in-the-loop scenario
+  deadlocked for six turns;
+- a simulator budget (`maxAllowedInvocations: 6`) set below the length of its own five-step plan,
+  which scored as the *simulator* failing rather than the agent.
+
+Each one sat where the architecture had traded visibility for something else — isolation,
+deterministic routing, a loop shape `LoopAgent` cannot express. The evals made the trade explicit.
+**[evals/README.md](evals/README.md)** is the map and the commands;
+**[notebooks/evaluation.ipynb](notebooks/evaluation.ipynb)** is the reasoning behind each choice.
 
 ## Deploying to Cloud Run
 
@@ -219,7 +263,7 @@ MODEL = LiteLlm(model="anthropic/claude-sonnet-4-6")
 
 ## Run output and metrics
 
-The report mirrors the article's blanks:
+The report is four numbers:
 
 ```
 - Iterations to convergence: 2 (critic approved)
@@ -257,7 +301,10 @@ converges differently.
 | [`writing_pipeline/runner.py`](writing_pipeline/runner.py) | `run_pipeline` and `run_single_agent` (drive the `App`) |
 | [`writing_pipeline/requirements.txt`](writing_pipeline/requirements.txt) | Runtime deps installed into the Cloud Run image |
 | [`writing_pipeline/tests/`](writing_pipeline/tests/) | `adk test` conformance recordings — replayed against a mocked model, free |
-| [`evals/`](evals/) | Everything evaluation: eval sets, scoring configs, three custom metrics, fixtures |
+| [`evals/evalsets/`](evals/evalsets/) | The 12 eval cases: `routing`, `refinement`, `quality`, `simulation` |
+| [`evals/configs/`](evals/configs/) | Scoring configs — which metrics and thresholds apply to which cases |
+| [`evals/metrics/`](evals/metrics/) | The three custom metrics (`tool_names`, `verdict`, `style`) |
+| [`evals/loading.py`](evals/loading.py) | `load_eval_set` / `load_eval_config` / `only` / `register_custom_metrics` |
 | [`tests/`](tests/) | The pytest harness — sub-agent evals, state assertions, and the free deterministic tests |
 | [`run.py`](run.py) | The `writing-pipeline` CLI |
 | [`deploy.sh`](deploy.sh) | One-command Cloud Run deploy — reads config from `.env` |

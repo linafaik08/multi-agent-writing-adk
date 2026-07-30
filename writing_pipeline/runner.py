@@ -1,8 +1,8 @@
 """Execute the pipeline programmatically and collect metrics.
 
-ADK ships ``adk web`` / ``adk run`` for interactive use, but to capture the
-numbers the article wants we run the pipeline ourselves: a ``Runner`` over the
-``App`` (so the ``MetricsPlugin`` is active), iterating the async event stream.
+ADK ships ``adk web`` / ``adk run`` for interactive use, but to capture the run
+metrics we drive the pipeline ourselves: a ``Runner`` over the ``App`` (so the
+``MetricsPlugin`` is active), iterating the async event stream.
 
 Two entry points:
 

@@ -84,7 +84,7 @@ def test_research_agent_is_not_targetable():
     ``research_agent``, is ever recorded).
 
     If someone later promotes it to a real sub-agent, this test fails and the
-    article's explanation needs updating with it.
+    documented observability boundary needs updating with it.
     """
     from writing_pipeline.agent import root_agent
 

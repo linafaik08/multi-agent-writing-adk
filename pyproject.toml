@@ -1,7 +1,7 @@
 [project]
 name = "multi-agent-writing-adk"
 version = "0.1.0"
-description = "A three-agent writing pipeline (theme -> writer <-> critic loop) built on Google's Agent Development Kit (ADK), with a metrics-collecting runner. Companion repo for the article's section 3."
+description = "A three-agent writing pipeline (theme -> writer <-> critic loop) built on Google's Agent Development Kit (ADK), with a metrics-collecting runner and an ADK evaluation suite."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

@@ -1,10 +1,10 @@
 """The tests that need no model, no network, and no ADK eval harness.
 
-Start here, deliberately. The article's point is that evaluation is a ladder,
-not a single tool: an eval set is the right instrument for "did the agent take
-the right route", but the two pieces of *deterministic* logic the pipeline
-depends on -- the critic's verdict parser and the style detector -- are plain
-functions, and plain functions deserve plain tests.
+Start here, deliberately. Evaluation is a ladder, not a single tool: an eval set
+is the right instrument for "did the agent take the right route", but the two
+pieces of *deterministic* logic the pipeline depends on -- the critic's verdict
+parser and the style detector -- are plain functions, and plain functions
+deserve plain tests.
 
 They are also the two places where a silent regression is most expensive.
 ``parse_verdict`` defaults to ``revise``/``stylistic`` on unparseable text, so a

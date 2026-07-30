@@ -62,7 +62,7 @@ jobs:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         run: uv run pytest tests/ -m "not judge and not live" -q
 
-      # Proves the article's CLI invocation verbatim, so the docs cannot rot.
+      # Proves the documented CLI invocation verbatim, so the docs cannot rot.
       - name: CLI smoke test
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}

@@ -1,0 +1,127 @@
+{
+  "eval_set_id": "recorded3",
+  "name": "recorded3",
+  "eval_cases": [
+    {
+      "eval_id": "volcanoes",
+      "conversation": [
+        {
+          "invocation_id": "e-714f7f8f-755a-43d4-9b9e-80ad7161b3d7",
+          "user_content": {
+            "parts": [
+              {
+                "text": "How do shield volcanoes differ from stratovolcanoes?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Imagine two very different giants shaping our planet: the gentle, sprawling shield volcano and the dramatic, conical stratovolcano. Their stark differences stem from the type of magma they erupt.\n\nShield volcanoes are aptly named for their resemblance to a warrior's shield lying on the ground—broad, gently sloping, and immense. They're built by highly fluid, basaltic lava that flows easily, traveling great distances before solidifying. This results in effusive, non-explosive eruptions, with lava pouring out rather than exploding upwards. Think of the Hawaiian volcanoes, slowly adding layers to their massive forms.\n\nIn contrast, stratovolcanoes, also known as composite volcanoes, are the classic steep-sided, cone-shaped peaks often depicted in movies. Their formation involves much more viscous, gas-rich magma, like andesite or rhyolite. This thick lava doesn't flow far, instead piling up around the vent, interspersed with layers of ash, rock, and pyroclastic debris from explosive eruptions. Trapped gases in the viscous magma build immense pressure, leading to the powerful, often destructive blasts associated with volcanoes like Mount Fuji or Mount St. Helens. So, whether it's a slow, steady ooze or a dramatic, fiery spectacle, the magma's personality dictates the volcano's form and fury."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "invocation_events": [
+              {
+                "author": "coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-44233010-b3ea-4821-b124-f75ff7f4c753",
+                        "args": {
+                          "question": "How do shield volcanoes differ from stratovolcanoes?"
+                        },
+                        "name": "start_new_piece"
+                      },
+                      "thought_signature": "CsMCARFNMg_qv2tZQoJlYjtTnq0CtmgsHzmmPsmgOjza4GuVgnnOUzji64E3j21qygA8h2ROeLxYasPkiLG8Rtgakr8v53JT3Ey83bnkxwmk2G97_5kAVHQJax-_QugAwfpPEkmyBmExjGQnPnGtkY170ANI5LlAOR30ZRNhk9C-iSdi_tZryzrEFXe2uJ6y48CfzNkZGjwNg_thceVXv3Jx2kU2zNAMXwygFDM8gywkug9reKe_q5JCeyv-L_jCYM4JQE2c2uGupIVPPTxvTufZeXJuAWXsB8pdffdC62LRMAyaNGUupPWe5s57HnmOyy4XSi-mmtRVRlxRmULGK3gYVQ9d08FOjKykrpXv5n0xC_pAx5qEPJ6hSiJCxMiU_0v58W_RNfGLVG2JgQFDq0D-ycfp_rruhogPcZ9_mIusTqfhleU="
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-44233010-b3ea-4821-b124-f75ff7f4c753",
+                        "name": "start_new_piece",
+                        "response": {
+                          "route": "new_piece",
+                          "selected_question": "How do shield volcanoes differ from stratovolcanoes?"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "writer_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Imagine two very different giants shaping our planet: the gentle, sprawling shield volcano and the dramatic, conical stratovolcano. Their stark differences stem from the type of magma they erupt.\n\nShield volcanoes are aptly named for their resemblance to a warrior's shield lying on the ground – broad, gently sloping, and immense. They're built by highly fluid, basaltic lava that flows easily, traveling great distances before solidifying. This results in effusive, non-explosive eruptions where lava pours out rather than exploding upwards. Think of the Hawaiian volcanoes, slowly adding layers to their massive forms.\n\nIn contrast, stratovolcanoes, also known as composite volcanoes, are the classic steep-sided, cone-shaped peaks often depicted in movies. Their formation involves much more viscous, gas-rich magma, like andesite or rhyolite. This thick lava doesn't flow far, instead piling up around the vent, interspersed with layers of ash, rock, and pyroclastic debris from explosive eruptions. Trapped gases in the viscous magma build immense pressure, leading to the powerful, often destructive blasts associated with volcanoes like Mount Fuji or Mount St. Helens. So, whether it's a slow, steady ooze or a dramatic, fiery spectacle, the magma's personality dictates the volcano's form and fury.",
+                      "thought_signature": "CoUJARFNMg9zPYu8oKQ4kLPkVej8WiABFBlTtJQQyfp64KQ0cE8GdfvVl8Igvy0ImWGOFs3EweAbDQncALfpfbrIV6G7ODDU5MZkl3Q66eS-gGcO-VczIzxgYHXuGTpWmpjrHPURwXhcAPG3Q38lRrOsEOeLTAMFPK3L98r4J8Ry0pQyi9Z4lazmuslXkYpQVOP-jXciZB4E-ZeUctzNHOGgfQk40xspQbjDKjloNn5nSpDwJfil2iJ5CsPwNzxfztEXS8RT7LMuGu2ylQ4FuCkiKC9S14eJglvqrCOpAPL4XXn8kgXhYjsbAeAjy4vsN2BkHSfhtehr-8PoakdQ0qSgv5OPg3fpIDZFimBLyRGv8LPBiqc_PnGRH4D9yoPlr4dNdSrYtx7p0T-twRUynzjFj3n66YxZ-wgPDk5UxgTTTXV0jH68qT7Jym-n_ySGlMDDFzbOtPvIOC_GCR36DHsImsVgdCNRGoNCqfs-F10DVKwIK1wCFZm8rP_zQ9qqrir4yrC5B_9Bb9E3hDO0MI8prDa_n8AcVp-rzduVDGQ2wa16Qv-gPLAM-H-rRJ18CiZG1G74e1YKcCCvq_WretcjQSumq8e1okjKpFT9iXkuK05f-3hOmGF2nj2IQycfgxzSlGCkREoMZQL-NAmlCYqvHSFX0EraK1gg9z2MOmP7PoVpCKdVn9Xng-4mNgQ47wfk-C6LypkGzzjG_6M1E2xGkvTJo_6bPUXBgTa4bjP8SMbCFln4kapSOTUyePvgYpNGgGxyHP9fyDKWjQyOdgcSYa1OIQN91HatxxewyJ0g5D0BckwJ8_c7vW4dVk9Qu09isB9PG3zAW7kou1RtnQqfsiijX1QmuPvDpLlbqrawEyCjtIjFwNq1X8InuYugLkkXo2Wu2f9JOkRM1gggsWU_NxDN9tx237Q91VhkTaILPaz1AN8Ab491Zaknsc6U5RnuA8xBMg6MX_bhNkqGiwFBg6JFE0OeDV4TNEBSmuRTQzuTRG9lKo3ilk3szrXYz4Uil61e2ORQCGKDT8v5AMdPvPA0UHRLQX93w1Jza0Cb6yOSL6DeC4GT-ZP5RdFdPEDLlSa_-ghls08ZKFf72SAotfDqyJGdo1DFWQWwY9zr7gM_QN50FgvmNK5DrDK8dnsGT41zJANVF6pCqh5_9yRJ_5B5-iC6BXXAXZxwT30Z5ozpQ4eF4jbDRGOICmXnkxUcvWkYvgx10DykorOMiuJNNMY7jvfDsMzguGPv_m0gezIXJN4BU4k5CrnEFZyEcyz5ahQgG5EVcxfG-yoK1BdpIwSAgwRuZIx1TM2dCQDjl3sUTuKIX_sP5bUM9zBkyQQs_iVLi4U17RvBUjsMzpSp_MO0SU2kW8ZqdkffWA3dcvCSl1BXNU24kwcDH5Eo7vPVqtxmCPPxiIG8uZGpqvsHQNl8NN-CUPuTxgg9DGgvgIaBdj0G2_4nXM3LyKJVTatRo1rpZLoWvs4bB74avrYgF49-zP0i8CufNHUgRSQ0eMforVpHKnn1BNeLa15gUZhbJ3DZy8s="
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "critic_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "VERDICT: revise\nCATEGORY: stylistic\nFIXES:\n1. Replace the hyphen with an em dash for better stylistic emphasis in \"warrior's shield lying on the ground – broad, gently sloping, and immense.\"\n2. Improve conciseness in the sentence \"This results in effusive, non-explosive eruptions where lava pours out rather than exploding upwards\" by rephrasing to \"This results in effusive, non-explosive eruptions, with lava pouring out rather than exploding upwards.\""
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "writer_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Imagine two very different giants shaping our planet: the gentle, sprawling shield volcano and the dramatic, conical stratovolcano. Their stark differences stem from the type of magma they erupt.\n\nShield volcanoes are aptly named for their resemblance to a warrior's shield lying on the ground—broad, gently sloping, and immense. They're built by highly fluid, basaltic lava that flows easily, traveling great distances before solidifying. This results in effusive, non-explosive eruptions, with lava pouring out rather than exploding upwards. Think of the Hawaiian volcanoes, slowly adding layers to their massive forms.\n\nIn contrast, stratovolcanoes, also known as composite volcanoes, are the classic steep-sided, cone-shaped peaks often depicted in movies. Their formation involves much more viscous, gas-rich magma, like andesite or rhyolite. This thick lava doesn't flow far, instead piling up around the vent, interspersed with layers of ash, rock, and pyroclastic debris from explosive eruptions. Trapped gases in the viscous magma build immense pressure, leading to the powerful, often destructive blasts associated with volcanoes like Mount Fuji or Mount St. Helens. So, whether it's a slow, steady ooze or a dramatic, fiery spectacle, the magma's personality dictates the volcano's form and fury.",
+                      "thought_signature": "CqgDARFNMg8jsnLB3Nndm-rTtTGWhKdLvzRzrf23LnGA-_H8mPNdsdQbrRWpLkV6x8eEbZeayHmmQjZ5hNvT1pZ61QwNYKWDc7pIPQKVJacC_e9Ga3lNhvXm2u8Io2KIoq-3-79Al30Hu4_505rxZmL7ZGyvgW1MpniZkdMOImLQB-kkDEDwUy0tBsj7_fArJFqgBXwHW2yk1nno1fOy3ACCWnZ4gxF3XQc5YJbkgEDjAgXFKc7mECTGSyeH0vx5Mj1470ojAgxoGm1k33byqOo41eSOvR4jlB6eWG7ZjulovyJrO1Yz-dDK0gn_S0AiEDQYsEotmaywHoYKgg3TMD8B5_AUEQ8NjipgaMU0lCvG3oR0C32ADlQO5f9UlRQrntcH9Cl6yzHj1BQYAS0SYYa7kan7HbQGJxOK25Vc9vaUzScqp_bajG6HgL6ngCQxGoM_x4ZQTih0maDXqbN6kKpNF4DLeai1br3V3fe0E8AoBJHpNHiwSMmnm-dy8sWnYWrfQr5t7mhZu7U4dSsiB-9iissVq16mVcIInQyOHQgRUpzYl0PR5ZaSaA=="
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "critic_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "VERDICT: approve"
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          },
+          "creation_timestamp": 1785360012.151453
+        }
+      ],
+      "session_input": {
+        "app_name": "writing_pipeline",
+        "user_id": "user",
+        "state": {
+          "theme": "",
+          "draft": ""
+        }
+      },
+      "creation_timestamp": 1785360041.7983701
+    }
+  ],
+  "creation_timestamp": 1785360025.666016
+}

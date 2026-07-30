@@ -1,8 +1,9 @@
 # Evaluation assets
 
 The *why* behind all of this — what the harness can and cannot see, how the metrics differ, what
-writing these evals found — is in **[../ARTICLE_EVALUATION.md](../ARTICLE_EVALUATION.md)**. This file
-is just the map and the commands.
+writing these evals found — is in
+**[../notebooks/evaluation.ipynb](../notebooks/evaluation.ipynb)**. This file is just the map and
+the commands.
 
 ```
 evals/
@@ -65,7 +66,7 @@ and `ignoreTools` ride along beside `threshold`.
 ## Known-failing on purpose
 
 Four tests are non-strict `xfail`. None is a harness bug, and none should be quietly relaxed —
-see the article for the reasoning.
+each measures a real gap, and lowering the threshold would delete the signal.
 
 | Test | Measured |
 | --- | --- |
